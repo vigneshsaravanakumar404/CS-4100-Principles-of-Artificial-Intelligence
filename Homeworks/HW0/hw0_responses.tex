@@ -1,23 +1,23 @@
 \documentclass[11pt]{article}
 
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.8in]{geometry}
 \usepackage{parskip}
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{hyperref}
 
 \hypersetup{hidelinks}
-\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{1.4em}{0.6em}
-\setlist[enumerate]{itemsep=1em, topsep=0.6em}
-
-\title{\vspace{-1.5em}CS 4100 Homework 0\vspace{-0.4em}}
-\author{Vignesh Saravanakumar}
-\date{September 16, 2026}
+\titleformat{\section}{\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{0.9em}{0.4em}
+\setlist[enumerate]{itemsep=0.55em, topsep=0.35em, parsep=0.3em}
+\setlength{\parskip}{0.45em}
 
 \begin{document}
 
-\maketitle
+\noindent{\large\bfseries CS 4100 Homework 0}\hfill Vignesh Saravanakumar
+
+\vspace{0.35em}
+\hrule
 
 \section*{Part 1}
 
@@ -30,8 +30,8 @@ Vignesh Saravanakumar, he/him.
 \item \textbf{What is your background with Python coding?}
 
 Python is my strongest language and my first one. I picked it up during COVID and have used it
-ever since for personal projects, general programming, and LeetCode. I also have over seven
-months of professional experience writing Python in industry.
+ever since for personal projects, general programming, and LeetCode. I also have over seven months
+of professional experience writing Python in industry.
 
 \item \textbf{What do you hope to get out of this class?}
 
@@ -59,6 +59,20 @@ Nothing.
 
 \section*{Part 2}
 
-% TODO: Turing test paragraph.
+I do not think the Turing test is a good test for artificial intelligence, mainly because it is far
+too simple a measure for something this complicated. It reminds me of the Kardashev scale, which
+ranks how developed a civilization is purely by how much energy it consumes. A single number gets
+treated as a stand-in for something much harder to pin down. The Turing test has a second problem,
+which is that it treats every human as intelligent by definition. I do not think that holds.
+Intelligence is relative, and it means something different for a person than it does for a machine.
+A computer can store and recall data at a scale no human could ever match, and pulling up a simple
+fact costs it nothing. When a person recalls something, it took real effort to learn it, store it,
+and retrieve it, so the recall itself signals intelligence. The same behavior means two different
+things depending on who is doing it, and imitation cannot separate them. I would rather define
+intelligence as problem solving ability, since that is what we already benchmark LLMs against. We
+ask whether a model can solve programming problems or work as a software engineer, and nearly every
+benchmark that matters is a problem solving benchmark. The term stays open to interpretation, but
+for machines it should come down to the ability to come up with ideas that solve problems, which is
+not what a conversation is built to reveal.
 
 \end{document}
