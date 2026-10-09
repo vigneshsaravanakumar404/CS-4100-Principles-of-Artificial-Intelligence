@@ -1,0 +1,15 @@
+# Lectures
+
+Lecture slides from Prof. Sloan, in the order they were covered.
+
+| # | Slides | Topics |
+| :- | :----- | :----- |
+| 0 | [0_intro.pptx](0_intro.pptx) | What AI is, the Turing test, the Chinese room, a history of AI, course logistics |
+| 1 | [1_agents.pptx](1_agents.pptx) | Rational agents, PEAS task environments, reflex, goal, utility and learning agents, state representations |
+| 2 | [2_uninformedsearch.pptx](2_uninformedsearch.pptx) | Search problems and state spaces, BFS, DFS, uniform cost, depth-limited and bidirectional search, complexity |
+| 3 | [3_informedsearch.pptx](3_informedsearch.pptx) | A*, admissible heuristics, effective branching factor, relaxed problems, pattern databases |
+| 4 | [4_localsearch.pptx](4_localsearch.pptx) | Hill climbing, sideways moves, beam search, simulated annealing, TSP, intro to genetic algorithms |
+| 5 | [5_gas.pptx](5_gas.pptx) | Genetic algorithms (selection, crossover, mutation, schemas), intro to CSPs, HW1 tips, final project overview |
+| 6 | [6_csps.pptx](6_csps.pptx) | Arc, path and k-consistency, backtracking with variable and value ordering, forward checking, minimax, alpha-beta |
+| 7 | [7_games.pptx](7_games.pptx) | Heuristic minimax and evaluation functions, probability basics, expected value, expectiminimax |
+| 8 | [8_conditional.pptx](8_conditional.pptx) | Bayes' theorem, independence, Naive Bayes classification, bag-of-words text classification |
