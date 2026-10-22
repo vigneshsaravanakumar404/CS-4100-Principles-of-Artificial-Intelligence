@@ -65,178 +65,199 @@ start = time.time()  # <- do not modify this.
 ##########################################
 
 
-# First choice hill climbing with random restarts (when no 1x1 move can improve the score, every shape is undone and
-# the search starts over).
+# First choice hill climbing with random restarts (when no legal move can improve the score, every shape is undone
+# and the search starts over).
 #
-# Before searching, planColors() works out the fewest colors that can finish the grid (with a backtracking
+# Grid representation. The empty cells and the cells of each color are each stored as the bits of one Python int
+# (bit y*N + x is cell (x, y)). Finding the neighbors of a whole shape, or which colors every empty cell has left,
+# is then a few shifts and ANDs over the whole grid instead of a loop over cells.
+#
+# Before searching, smallestPalette() works out the fewest colors that can finish the grid (with a backtracking
 # check). Every brush covers cells of the same checkerboard parity, so coloring even cells one color and odd cells
 # another lets big brushes fit next to each other. The checkerboard colors are the pair that clashes least with the
 # starting tiles.
 #
+# A move is a legal placement (brush, position, planned color) with every covered cell empty and no orthogonal
+# neighbor already in that color. Filling cells can only take moves away, so the legal moves are listed once and
+# filtered after each placement.
+#
+# Objective. +1000 per filled cell, -150 per shape, -500 for a color new to the grid, and -2500 per orphan (an
+# empty cell that no multi-cell brush can still cover, so it will cost its own 1x1 shape later). A move is only
+# taken if it raises the score and forward checking passes (following forced colors never leaves a cell with no
+# color).
+#
 # Variants on plain first choice hill climbing:
-# - Random moves favor the checkerboard color of the cell they cover, and only try 4-cell brushes at first. Smaller
-#   brushes are allowed as failed tries pile up.
-# - Only the planned colors are used, and forward checking only counts planned colors.
+# - Random moves come from the biggest brush size that still has untried legal moves. A random cell those moves
+#   can reach is picked first, then a random move covering it, usually in the checkerboard color.
+# - Moves are drawn without replacement until one improves the score, so once every legal move has been tried the
+#   search knows it is at a local maximum and restarts. Each restart halves the orphan penalty and covers the cells
+#   the last attempt got stuck on first.
+# - Cells that no color can ever fill (all four colors already next to them) are left out, so an unsolvable grid
+#   still gets every other cell colored.
 
 import itertools
 import sys
 
 sys.setrecursionlimit(10000)
 
-DIRECTIONS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+N = len(grid)
+FULL = (1 << (N * N)) - 1
 
-def neighbors(g, x, y):
-    """Orthogonal neighbors of cell (x, y) that are inside the grid"""
-    result = []
-    for dx, dy in DIRECTIONS:
-        nx = x + dx
-        ny = y + dy
-        if 0 <= nx < len(g) and 0 <= ny < len(g):
-            result.append((nx, ny))
+leftColumn = 0
+rightColumn = 0
+for y in range(N):
+    leftColumn |= 1 << (y * N)
+    rightColumn |= 1 << (y * N + N - 1)
+notLeftColumn = FULL ^ leftColumn
+notRightColumn = FULL ^ rightColumn
+
+def neighbors(mask):
+    """Cells orthogonally next to some cell of mask (shifting bits by 1 or N moves every cell one step at once)"""
+    return (((mask << 1) & notLeftColumn) | ((mask >> 1) & notRightColumn) | (mask << N) | (mask >> N)) & FULL
+
+def diagonals(mask):
+    """Cells diagonally next to some cell of mask"""
+    return ((((mask << (N + 1)) | (mask >> (N - 1))) & notLeftColumn)
+            | (((mask << (N - 1)) | (mask >> (N + 1))) & notRightColumn)) & FULL
+
+def countCells(mask):
+    """Number of cells in mask"""
+    return bin(mask).count("1")
+
+def coverCounts(masks):
+    """For every cell, how many of the masks contain it, kept as a binary counter in bit planes. Returns the cells
+    contained exactly once, exactly twice, exactly three times, and at least once"""
+    bit0 = bit1 = fourPlus = 0
+    for mask in masks:
+        carry = bit0 & mask
+        bit0 ^= mask
+        fourPlus |= bit1 & carry
+        bit1 ^= carry
+    return bit0 & ~bit1 & ~fourPlus, bit1 & ~bit0 & ~fourPlus, bit0 & bit1 & ~fourPlus, bit0 | bit1 | fourPlus
+
+def colorsLeft(empty, colorCells, palette):
+    """For each palette color, the empty cells with no neighbor in that color yet"""
+    return [empty & ~neighbors(colorCells[color]) for color in palette]
+
+def randomCell(mask):
+    """One cell of mask, picked at random"""
+    cells = []
+    while mask:
+        lowest = mask & -mask
+        cells.append(lowest)
+        mask ^= lowest
+    return random.choice(cells)
+
+def colorable(empty, colorCells, palette, steps):
+    """Backtracking search that colors the empty cells using only palette colors. Gives up after a step limit"""
+    steps[0] += 1
+    if steps[0] > 20000:
+        return False
+    if not empty:
+        return True
+
+    options = colorsLeft(empty, colorCells, palette)
+    one, two, three, anyLeft = coverCounts(options)
+    if empty & ~anyLeft:
+        return False
+
+    # branch on a cell with the fewest colors left
+    pick = one or two or empty
+    cell = pick & -pick
+    for color, cells in zip(palette, options):
+        if cells & cell:
+            colorCells[color] |= cell
+            found = colorable(empty ^ cell, colorCells, palette, steps)
+            colorCells[color] ^= cell
+            if found:
+                return True
+    return False
+
+def smallestPalette(empty, colorCells):
+    """Smallest set of colors that can finish the grid. Only decides how many colors to use, the grid itself is still
+    filled by the hill climbing below"""
+    startColors = set()
+    for color in range(4):
+        if colorCells[color]:
+            startColors.add(color)
+
+    # the starting colors are already on the grid, and a grid always needs at least 2
+    for size in range(max(2, len(startColors)), 4):
+        for palette in itertools.combinations(range(4), size):
+            if startColors.issubset(palette) and colorable(empty, list(colorCells), palette, [0]):
+                return palette
+    return (0, 1, 2, 3)
+
+def checkerboardColors(empty, colorCells, palette):
+    """Pair of palette colors for even and odd cells that clashes least with the starting tiles"""
+    # a clash is an empty cell whose checkerboard color is already on a neighboring starting tile
+    bestClashes = None
+    for even, odd in itertools.permutations(palette, 2):
+        clashes = (countCells(empty & evenCells & neighbors(colorCells[even]))
+                   + countCells(empty & ~evenCells & neighbors(colorCells[odd])))
+        if bestClashes is None or clashes < bestClashes:
+            bestClashes = clashes
+            evenColor = even
+            oddColor = odd
+    return evenColor, oddColor
+
+def forcedColorsOK(empty, colorCells):
+    """Forward checking that follows forced colors: a cell with one color left takes it, which can force its
+    neighbors too. Returns False if some cell ends up with no colors or two neighbors are forced to the same color"""
+    colorCells = list(colorCells)
+    while True:
+        options = colorsLeft(empty, colorCells, allowedColors)
+        one, two, three, anyLeft = coverCounts(options)
+        if empty & ~anyLeft:
+            return False
+        if not one:
+            return True
+        for color, cells in zip(allowedColors, options):
+            forced = cells & one
+            if forced:
+                if forced & neighbors(forced):
+                    return False
+                colorCells[color] |= forced
+        empty &= ~one
+
+def orphans(empty, colorCells):
+    """Empty cells no multi-cell brush can cover. Every brush is a chain of diagonal steps, so these are the cells
+    with no diagonal neighbor that can take one of the same colors"""
+    result = empty
+    for cells in colorsLeft(empty, colorCells, allowedColors):
+        result &= ~(cells & diagonals(cells))
     return result
 
-def domain(g, x, y, palette):
-    """Palette colors that no neighbor of cell (x, y) has"""
-    usedColors = set()
-    for nx, ny in neighbors(g, x, y):
-        usedColors.add(g[ny, nx])
+def futureScore(empty, colorCells, orphanWeight):
+    """The part of the score that looks ahead, which is minus the orphan penalty"""
+    return -orphanWeight * countCells(orphans(empty, colorCells))
 
-    colors = []
-    for color in palette:
-        if color not in usedColors:
-            colors.append(color)
-    return colors
-
-def cellPenalty(g, x, y):
-    """Future safety penalty for one cell: 0 if filled, otherwise based on how many colors it has left"""
-    if g[y, x] != -1:
-        return 0
-
-    colors = domain(g, x, y, allowedColors)
-    if len(colors) == 0:
-        # forward checking: this cell can never be colored
-        return np.inf
-    elif len(colors) == 1:
-        return 300
-    elif len(colors) == 2:
-        return 50
+def randomMove(legal, tried, focus):
+    """Random untried legal move with the biggest brush size left, covering a random cell (cells in focus first).
+    Returns None once every legal move has been tried"""
+    for size in (4, 3, 2, 1):
+        pool = legal[size]
+        if tried:
+            pool = [move for move in pool if move[8] not in tried]
+        if pool:
+            break
     else:
-        return 0
+        return None
 
-def forcedColorsOK(g):
-    """Forward checking that follows forced colors: a cell with one color left takes that color away from its empty
-    neighbors, which can force them too. Returns False if some cell ends up with no colors"""
-    colorsLeft = {}
-    forced = []
-    for y in range(len(g)):
-        for x in range(len(g)):
-            if g[y, x] == -1:
-                colors = set(domain(g, x, y, allowedColors))
-                if len(colors) == 0:
-                    return False
-                if len(colors) == 1:
-                    forced.append((x, y))
-                colorsLeft[(x, y)] = colors
-
-    while len(forced) > 0:
-        x, y = forced.pop()
-        color = list(colorsLeft[(x, y)])[0]
-        for neighbor in neighbors(g, x, y):
-            if neighbor not in colorsLeft or color not in colorsLeft[neighbor]:
-                continue
-
-            colorsLeft[neighbor].remove(color)
-            if len(colorsLeft[neighbor]) == 0:
-                return False
-            if len(colorsLeft[neighbor]) == 1:
-                forced.append(neighbor)
-    return True
-
-def scoreChange(g, newGrid, cells, color):
-    """Change in score from placing one shape (+1000 per cell, -150 per shape, -500 for a color new to the grid, minus
-    the change in future safety penalty), looking only at the placed cells and their neighbors"""
-    affected = set(cells)
-    for x, y in cells:
-        affected.update(neighbors(g, x, y))
-
-    oldPenalty = 0
-    newPenalty = 0
-    for x, y in affected:
-        oldPenalty += cellPenalty(g, x, y)
-        newPenalty += cellPenalty(newGrid, x, y)
-
-    change = 1000 * len(cells)
-    change -= 150
-    if color not in g:
-        change -= 500
-    change -= newPenalty - oldPenalty
-
-    # only worth the slower check if the move would be taken
-    if change > 0 and not forcedColorsOK(newGrid):
-        return -np.inf
-    return change
-
-def moveValue(g, shapeIdx, pos, color):
-    """Change in score from a move, or -inf if the move is illegal"""
-    result = tryMove(g, shapeIdx, pos, color)
-    if result is None:
-        return -np.inf
-    newGrid, cells = result
-    return scoreChange(g, newGrid, cells, color)
-
-def randomMove(g, minSize):
-    """Picks a random shape with at least minSize cells, positioned so it covers a random empty cell. The color is
-    usually the checkerboard color of that cell, otherwise a random planned color"""
-    emptyYs, emptyXs = np.where(g == -1)
-    k = random.randint(0, len(emptyXs) - 1)
-    emptyX = emptyXs[k]
-    emptyY = emptyYs[k]
-
-    bigEnough = []
-    for i in range(len(game.shapes)):
-        if game.shapes[i].sum() >= minSize:
-            bigEnough.append(i)
-    shapeIdx = random.choice(bigEnough)
-
-    shape = game.shapes[shapeIdx]
-    shapeYs, shapeXs = np.where(shape == 1)
-    k = random.randint(0, len(shapeXs) - 1)
-
-    # line up that cell of the shape with the empty cell
-    pos = [int(emptyX - shapeXs[k]), int(emptyY - shapeYs[k])]
+    reachable = 0
+    for move in pool:
+        reachable |= move[0]
+    if reachable & focus:
+        # cells an earlier attempt got stuck on go first
+        reachable &= focus
+    cell = randomCell(reachable)
+    options = [move for move in pool if move[0] & cell]
 
     if random.random() < 0.75:
-        color = checkerboardColor(emptyX, emptyY, evenColor, oddColor)
-    else:
-        color = random.choice(allowedColors)
-    return shapeIdx, pos, color
-
-def tryMove(g, shapeIdx, pos, color):
-    """Returns the grid after the move and the cells it fills, or None if the move is illegal"""
-    if pos[0] < 0 or pos[1] < 0:
-        return None
-
-    shape = game.shapes[shapeIdx]
-    if not game.canPlace(g, shape, pos):
-        return None
-
-    newGrid = g.copy()
-    cells = []
-    for i in range(len(shape)):
-        for j in range(len(shape[i])):
-            if not shape[i][j]:
-                continue
-
-            x = pos[0] + j
-            y = pos[1] + i
-            for nx, ny in neighbors(g, x, y):
-                if g[ny, nx] == color:
-                    # neighbor already has this color
-                    return None
-
-            newGrid[y, x] = color
-            cells.append((x, y))
-    return newGrid, cells
+        checker = [move for move in options if move[6]]
+        if checker:
+            options = checker
+    return random.choice(options)
 
 def placeShape(shapeIdx, pos, color):
     """Moves the brush to pos with the given shape and color, then places it, all through execute()"""
@@ -261,135 +282,125 @@ def placeShape(shapeIdx, pos, color):
     shapePos, currentShapeIndex, currentColorIndex, grid, placedShapes, done = game.execute('place')
     return done
 
-def hasImprovingMove(g):
-    """True if some 1x1 move would still improve the score, meaning the search is not at a local maximum yet"""
-    for y in range(len(g)):
-        for x in range(len(g)):
-            if g[y, x] != -1:
-                continue
-
-            for color in allowedColors:
-                if moveValue(g, 0, [x, y], color) > 0:
-                    return True
-    return False
-
 def restart():
     """Undoes every placed shape so the search can start over"""
     shapePos, currentShapeIndex, currentColorIndex, grid, placedShapes, done = game.execute('export')
     while len(placedShapes) > 0:
         shapePos, currentShapeIndex, currentColorIndex, grid, placedShapes, done = game.execute('undo')
 
-def checkerboardColor(x, y, even, odd):
-    """Color of cell (x, y) in the checkerboard pattern with even on even cells and odd on odd cells"""
-    if (x + y) % 2 == 0:
-        return even
-    else:
-        return odd
+def legalMoves(empty, colorCells):
+    """Every legal move on the given grid, grouped by brush size. A move is
+    (cells, neighbor cells, shape index, x, y, color, is checkerboard color, size, id)"""
+    moves = {1: [], 2: [], 3: [], 4: []}
+    moveId = 0
+    for shapeIdx, shape in enumerate(game.shapes):
+        rows = shape.tolist()
+        shapeCells = 0
+        for i in range(len(rows)):
+            for j in range(len(rows[i])):
+                if rows[i][j]:
+                    shapeCells |= 1 << (i * N + j)
+        size = countCells(shapeCells)
 
-def search(filled, palette, steps):
-    """Backtracking search that colors the empty cells of filled using only palette colors. Gives up after a step limit"""
-    steps[0] += 1
-    if steps[0] > 20000:
-        return False
+        for y in range(N - len(rows) + 1):
+            for x in range(N - len(rows[0]) + 1):
+                cells = shapeCells << (y * N + x)
+                if cells & ~empty:
+                    continue
+                around = neighbors(cells)
+                checker = evenColor if cells & evenCells else oddColor
+                for color in allowedColors:
+                    if not (around & colorCells[color]):
+                        moves[size].append((cells, around, shapeIdx, x, y, color, color == checker, size, moveId))
+                        moveId += 1
+    return moves
 
-    # pick the empty cell with the fewest options
-    bestCell = None
-    bestOptions = None
-    for y in range(len(filled)):
-        for x in range(len(filled)):
-            if filled[y, x] != -1:
-                continue
+def hillClimb():
+    """First choice hill climbing from the starting grid until every fillable cell is colored"""
+    startLegal = legalMoves(startEmpty, startCells)
+    orphanWeight = 2500
+    safe = True
+    restarts = 0
 
-            options = domain(filled, x, y, palette)
-            if len(options) == 0:
-                return False
-            if bestOptions is None or len(options) < len(bestOptions):
-                bestCell = (x, y)
-                bestOptions = options
+    empty = startEmpty
+    colorCells = list(startCells)
+    legal = {size: list(moves) for size, moves in startLegal.items()}
+    tried = set()
+    current = futureScore(empty, colorCells, orphanWeight)
+    focus = 0
 
-    if bestCell is None:
-        # every cell is colored
-        return True
+    while empty:
+        move = randomMove(legal, tried, focus)
 
-    x, y = bestCell
-    for color in bestOptions:
-        filled[y, x] = color
-        if search(filled, palette, steps):
-            return True
-    filled[y, x] = -1
-    return False
-
-def countClashes(g, even, odd):
-    """Number of empty cells whose checkerboard color is already on a neighboring starting tile"""
-    clashes = 0
-    for y in range(len(g)):
-        for x in range(len(g)):
-            if g[y, x] != -1:
-                continue
-
-            color = checkerboardColor(x, y, even, odd)
-            for nx, ny in neighbors(g, x, y):
-                if g[ny, nx] == color:
-                    clashes += 1
-                    break
-    return clashes
-
-def smallestPalette(g):
-    """Smallest set of colors that can finish the grid. Only decides how many colors to use, the grid itself is still
-    filled by the hill climbing below"""
-    startColors = set()
-    for row in g:
-        for cell in row:
-            if cell != -1:
-                startColors.add(int(cell))
-
-    # the starting colors are already on the grid, and a grid always needs at least 2
-    fewest = max(2, len(startColors))
-    for size in range(fewest, 4):
-        for palette in itertools.combinations(range(4), size):
-            if startColors.issubset(palette) and search(g.copy(), palette, [0]):
-                return palette
-    return (0, 1, 2, 3)
-
-def planColors(g):
-    """Finds the smallest set of colors that can finish the grid, and the checkerboard colors with the fewest clashes"""
-    palette = smallestPalette(g)
-
-    bestClashes = None
-    for even, odd in itertools.permutations(palette, 2):
-        clashes = countClashes(g, even, odd)
-        if bestClashes is None or clashes < bestClashes:
-            bestClashes = clashes
-            evenColor = even
-            oddColor = odd
-
-    return palette, evenColor, oddColor
-
-allowedColors, evenColor, oddColor = planColors(grid)
-
-fails = 0
-
-while not done:
-    # only big brushes at first, smaller ones as failed tries pile up
-    minSize = max(1, 4 - fails // 200)
-    shapeIdx, pos, color = randomMove(grid, minSize)
-
-    # take the move only if it is legal and improves the score
-    if moveValue(grid, shapeIdx, pos, color) > 0:
-        done = placeShape(shapeIdx, pos, color)
-        fails = 0
-    else:
-        fails += 1
-
-    # many failed tries in a row
-    if fails > 1000:
-        if hasImprovingMove(grid):
-            # not stuck yet, keep trying with every brush size
-            fails = 600
-        else:
-            # stuck at a local maximum, start over
+        if move is None:
+            # every legal move was tried and none improves the score
+            if not safe:
+                break
+            restarts += 1
+            focus |= empty
+            if restarts > 30:
+                # the grid is likely unsolvable, so drop the lookahead and just fill what can be filled
+                safe = False
+                orphanWeight = 0
+            else:
+                orphanWeight //= 2
             restart()
-            fails = 0
+            empty = startEmpty
+            colorCells = list(startCells)
+            legal = {size: list(moves) for size, moves in startLegal.items()}
+            tried = set()
+            current = futureScore(empty, colorCells, orphanWeight)
+            continue
+
+        cells, around, shapeIdx, x, y, color, isChecker, size, moveId = move
+        newCells = list(colorCells)
+        newCells[color] |= cells
+        newEmpty = empty ^ cells
+        new = futureScore(newEmpty, newCells, orphanWeight)
+
+        change = 1000 * size - 150 + new - current
+        if not colorCells[color]:
+            change -= 500
+
+        # take the move only if it improves the score (forward checking only runs when it would be taken)
+        if change > 0 and (not safe or forcedColorsOK(newEmpty, newCells)):
+            placeShape(shapeIdx, (x, y), color)
+            empty = newEmpty
+            colorCells = newCells
+            current = new
+            for s in legal:
+                legal[s] = [m for m in legal[s] if not (m[0] & cells) and not (m[5] == color and m[1] & cells)]
+            tried = set()
+        else:
+            tried.add(moveId)
+
+# read the starting grid into bit masks
+startEmpty = 0
+startCells = [0, 0, 0, 0]
+for i, value in enumerate(grid.ravel().tolist()):
+    if value == -1:
+        startEmpty |= 1 << i
+    else:
+        startCells[value] |= 1 << i
+
+evenCells = 0
+for i in range(N * N):
+    if (i // N + i % N) % 2 == 0:
+        evenCells |= 1 << i
+
+# cells with all four colors next to them can never be filled
+deadCells = startEmpty
+for color in range(4):
+    deadCells &= neighbors(startCells[color])
+startEmpty &= ~deadCells
+
+allowedColors = smallestPalette(startEmpty, startCells)
+evenColor, oddColor = checkerboardColors(startEmpty, startCells, allowedColors)
+
+hillClimb()
+shapePos, currentShapeIndex, currentColorIndex, grid, placedShapes, done = game.execute('export')
+
+
 
 
 
