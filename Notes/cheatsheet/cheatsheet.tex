@@ -1,0 +1,349 @@
+% CS 4100 midterm cheat sheet: one US Letter page, both sides.
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.15in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{multicol}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{tabularx,booktabs,array}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6pt}
+\setlength{\columnsep}{5pt}
+\setlength{\columnseprule}{0.3pt}
+\def\columnseprulecolor{\color{black!35}}
+\setlength{\tabcolsep}{1.8pt}
+\setlength{\fboxsep}{1.2pt}
+\renewcommand{\arraystretch}{0.95}
+\setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{0pt}\setlength{\belowdisplayshortskip}{0pt}
+
+\setlist{nosep,leftmargin=7pt,labelsep=2pt,itemsep=0pt,topsep=0pt,partopsep=0pt}
+\setlist[itemize]{label=\textbullet}
+
+\definecolor{hd}{HTML}{1F3F8F}
+\definecolor{ex}{HTML}{0E6B3A}
+\definecolor{wn}{HTML}{A33A0C}
+\newcommand{\secbox}[1]{\colorbox{hd}{\parbox{\dimexpr\columnwidth-2\fboxsep}{\strut#1}}}
+\titleformat{\section}{\color{white}\bfseries\normalsize}{}{0pt}{\secbox}
+\titlespacing*{\section}{0pt}{2pt}{1pt}
+\titleformat{\subsection}{\color{hd}\bfseries\small}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{1.5pt}{0pt}
+
+\newcommand{\ex}[1]{{\color{ex}\textbf{Ex:}} #1}
+\newcommand{\warn}[1]{{\color{wn}\textbf{!}~#1}}
+\newcommand{\kw}[1]{\textbf{#1}}
+\newcommand{\hlbox}[1]{\par\noindent\colorbox{yellow!40}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright#1}}\par}
+\newcommand{\ans}[1]{{\color{hd}\itshape``#1''}}
+
+\begin{document}
+\fontsize{8.4}{9.3}\selectfont
+\begin{multicols*}{4}
+
+%==================== AGENTS ====================
+\section{1 \;Agents}
+\kw{Agent}: perceives environment via \kw{sensors}, acts via \kw{actuators}. \kw{Agent function}: percept \emph{sequence} $\to$ action (agent \kw{program} implements it; can't be a lookup table).
+\kw{Rational agent}: for each percept sequence, picks the action \emph{expected} to maximize its \kw{performance measure}, given percepts + built-in knowledge. Rational $\neq$ omniscient; judged by results.
+
+\subsection{PEAS = task environment}
+\kw{P}erformance (what is success; may compete) \;\kw{E}nvironment (what's out there) \;\kw{A}ctuators (what it can do) \;\kw{S}ensors (what it perceives).\\
+\ex{Taxi. P: safe, fast, legal, comfort. E: roads, traffic, pedestrians, weather. A: steer, gas, brake, horn. S: cameras, GPS, speedometer, sonar.}\\
+\ex{Vacuum. P: dirt removed, speed, coverage. E: room, dirt, furniture. A: wheels, suction. S: bump, dirt sensor.}
+
+\subsection{Environment types (ask the question)}
+\begin{itemize}
+\item \kw{Fully/partially observable}: sensors see whole relevant state?
+\item \kw{Single/multi-agent}: other agents? (cooperative/competitive)
+\item \kw{Deterministic/stochastic}: next state fixed by state+action?
+\item \kw{Episodic/sequential}: do past decisions affect future ones?
+\item \kw{Static/dynamic}: world changes while agent thinks? \kw{Semidynamic}: world doesn't, but time costs score (chess w/ clock).
+\item \kw{Discrete/continuous}: countable states/time steps?
+\item \kw{Known/unknown}: agent knows the rules? ($\neq$ observable)
+\end{itemize}
+{\footnotesize\begin{tabular}{@{}lllllll@{}}
+ & Obs & Ag & Det & Epi & Sta & Dis\\\midrule
+Crossword & F & 1 & D & Seq & S & D\\
+Chess+clock & F & M & D & Seq & Semi & D\\
+Poker & P & M & Sto & Seq & S & D\\
+Taxi & P & M & Sto & Seq & Dyn & C\\
+Image class. & F & 1 & D & Epi & Semi & C\\
+\end{tabular}}
+
+\subsection{Agent types (weakest $\to$ strongest)}
+\begin{itemize}
+\item \kw{Simple reflex}: current percept only, if-condition-then-action rules. \warn{no memory; fails when info not visible now.}
+\item \kw{Model-based reflex}: + \kw{internal state} updated by \kw{transition model} (what my actions do) + \kw{sensor model} (how percepts reflect world). Still reacts to now.
+\item \kw{Goal-based}: + goal; considers future consequences, plans. \warn{goal is binary: can't trade off.}
+\item \kw{Utility-based}: + \kw{utility fn} scoring states; maximizes (expected) utility $\Rightarrow$ competing goals, degrees of success. Hard to write a good one.
+\item \kw{Learning} (any type): performance element (acts), learning element (improves), critic (judges), problem generator (explores).
+\end{itemize}
+Representations: \kw{atomic} (black box), \kw{factored} (variables/values), \kw{structured} (objects + relations).
+
+%==================== UNINFORMED ====================
+\section{2 \;Search problems \& uninformed search}
+Assume single-agent, discrete, fully observable, deterministic.
+\kw{Define a problem}: states, initial state, goal state(s), actions, transition model, action cost fn.
+\ex{8-puzzle: states = tile positions; actions = move blank U/D/L/R; cost 1 each; goal = in order.}\\
+\kw{Frontier} = generated, not yet expanded nodes. Its data structure = the algorithm.
+\kw{Evaluate}: \kw{complete} (finds a solution if one exists), \kw{optimal} (finds cheapest), \kw{time} (\# nodes generated), \kw{space} (max nodes in memory). $b$ = branching factor, $d$ = depth of shallowest goal, $m$ = max depth.
+
+{\footnotesize\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
+Alg (frontier) & Compl. & Optimal & Time & Space\\\midrule
+\kw{BFS} (FIFO queue) & Y* & =costs & $b^d$ & $b^d$\\
+\kw{DFS} (LIFO stack) & \textbf{N} & \textbf{N} & $b^m$ & $\mathbf{bm}$\\
+\kw{UCS} (PQ by $g$) & Y & \textbf{Y} & exp & exp\\
+DLS (stack, depth cap $l$) & N & N & $b^l$ & $bl$\\
+IDS (DLS, $l{=}1,2,..$) & Y* & =costs & $b^d$ & $bd$\\
+Bidirectional & Y* & =costs & $b^{d/2}$ & $b^{d/2}$\\
+\kw{Greedy} (PQ by $h$) & finite & \textbf{N} & exp & exp\\
+\kw{A*} (PQ by $g{+}h$) & Y & adm.\ $h$ & exp & exp\\
+\end{tabularx}}\\
+{\footnotesize * if $b$ finite. \;=costs: optimal only if all step costs equal. \;adm.: if $h$ admissible.}
+\hlbox{\textbf{Prof.\ Sloan expects:} all uninformed search = exponential time. DFS = linear space, BFS = exponential space. BFS stops at the shallowest goal.}
+\begin{itemize}
+\item \kw{BFS}: level by level. + shallowest solution, complete. -- huge memory (stores whole layer).
+\item \kw{DFS}: deepest first. + linear memory (stores only current branch). -- may loop / go infinitely deep, returns first path found (not cheapest).
+\item \kw{UCS} (Dijkstra) = A* with $h{=}0$: expand lowest path cost $g$. Optimal with positive costs. \warn{goal-test when POPPED, not when added.}
+\item \kw{IDS}: BFS's completeness + DFS's memory. \kw{Bidirectional}: two half-depth trees; needs predecessors.
+\end{itemize}
+\ans{BFS over DFS: faster here; stops at the shallowest goal. DFS over BFS: less memory; only stores the current branch, not a whole layer (linear vs exponential).}
+
+\subsection{How to trace (exam convention)}
+\begin{enumerate}[leftmargin=8pt]
+\item Frontier = \{start\}. Repeat: pop best node, write it in the \kw{expanded list}, add its children (with $g$, $h$, $f$).
+\item Ties: left to right / alphabetical (state it).
+\item \kw{BFS}: practice answer listed the goal as the last expanded node (A,B,C,D,E). Return path = follow parents.
+\item \kw{UCS/A*}: stop only when a goal is \kw{popped} (lowest priority on frontier). If a cheaper route to a node appears, keep the cheaper one.
+\end{enumerate}
+
+%==================== INFORMED ====================
+\section{3 \;Informed search \& heuristics}
+$g(n)$ = cost \emph{already paid} start$\to n$ (exact). \;$h(n)$ = \emph{estimated} cost left $n\to$goal. \;$f(n)=g(n)+h(n)$ = est.\ cost of whole trip through $n$.\\
+\hlbox{UCS ranks by $g$ \;|\; Greedy by $h$ \;|\; A* by $f=g{+}h$. Always expand the LOWEST.} The frontier spans all branches, so search can jump between branches.
+\begin{itemize}
+\item \kw{Greedy}: goes to what \emph{looks} closest; ignores cost paid. Fast but \textbf{not optimal} (even with admissible $h$).
+\item \kw{A*}: optimal if $h$ admissible. Goal returned only when popped. Stop when no frontier node has $f$ lower than the popped goal.
+\end{itemize}
+\subsection{Admissible heuristic}
+\hlbox{{$h$ \kw{admissible} $\iff 0\le h(n)\le h^*(n)$ (true cheapest cost left) for ALL $n$. Never overestimates; $h(\text{goal})=0$.}}
+\kw{Why}: a worse goal path has $f=C'$; every node on the optimal path has $f\le C<C'$, so it's popped first. Overestimating can make the best path look expensive, so A* skips it and returns a \emph{worse but valid} solution (still finds one; loses optimality guarantee).\\
+\ex{S$\to$A 1, A$\to$G 1 (best=2); S$\to$B 1, B$\to$G 2 (=3). If $h(A){=}5$ (true 1): $f(A){=}6$, $f(B){=}3$ $\Rightarrow$ expands B, pops G at 3. Returns cost 3, not 2.}
+\subsection{How to BUILD an admissible $h$}
+\begin{enumerate}[leftmargin=8pt]
+\item \kw{Relax} the problem: remove a rule (same states, extra legal moves).
+\item Solve the relaxed problem exactly from $n$; that cost $= h(n)$.
+\item Admissible because every real solution is also a relaxed solution, so relaxed optimum $\le$ real optimum.
+\end{enumerate}
+\ex{8-puzzle. ``Tile can jump anywhere'' $\Rightarrow h_1$ = \# misplaced tiles. ``Tile moves to any adjacent square, even occupied'' $\Rightarrow h_2$ = sum of Manhattan distances. Route map: straight-line distance (road $\ge$ straight line). Hanoi: \# discs not on goal peg (each needs $\ge$1 move).}
+\begin{itemize}
+\item \kw{Check} admissible: can $h$ ever exceed real cost-to-go from some $n$? If yes, not admissible.
+\item $\max(h_1,h_2)$ of admissible $h$'s is admissible (and better). Sum usually is NOT.
+\item \kw{Dominance}: $h_2\ge h_1$ everywhere (both admiss.) $\Rightarrow$ A* with $h_2$ expands $\le$ nodes. Closer to true cost (without going over) = better.
+\item \kw{Pattern DB}: exact cost of a subproblem (tiles 1--4 only) $\Rightarrow$ admissible.
+\item \kw{Effective branching factor} $b^*$: uniform tree with same depth \& node count; good $h$ $\Rightarrow b^*\approx1$.
+\end{itemize}
+\subsection{Worked A* (ties alphabetical)}
+Edges: S--A 1, S--B 2, A--C 1, A--G 6, C--G 2, B--G 3. \;$h$: S4 A3 B2 C2 G0.\\
+{\small\begin{tabular}{@{}lll@{}}
+Pop & add ($f=g{+}h$) & frontier\\\midrule
+S(4) & A 1+3=4, B 2+2=4 & A4 B4\\
+A(4) & C 2+2=4, G 7+0=7 & B4 C4 G7\\
+B(4) & G 5+0=5 (better) & C4 G5\\
+C(4) & G 4+0=4 (better) & G4\\
+G(4) & \textbf{goal popped: stop} & \\
+\end{tabular}}\\
+Returns S-A-C-G, cost 4 (optimal). Greedy (by $h$): S$\to$B$\to$G, cost 5 (not optimal). BFS: S-A-G, cost 7.
+
+%==================== LOCAL ====================
+\section{4 \;Local search}
+Keep only current state(s), no paths $\Rightarrow$ tiny memory. Use when only the \emph{final state} matters (n-queens, sudoku, TSP, scheduling) or for optimization. \kw{Objective fn}: higher = better; $\text{obj}=-h$.
+\subsection{N-queens setup}
+State: 1 queen per column. Successor: move ONE queen within its column ($n(n{-}1)$ successors). \hlbox{Objective $= -(\#$ pairs of queens attacking each other$)$; goal = 0.}
+\kw{Count pairs}: for each pair, same row? same diagonal ($|\Delta\text{row}|=|\Delta\text{col}|$)? Count each pair once.
+\subsection{Hill climbing}
+\hlbox{Move to the BEST successor only if it is STRICTLY better; else stop and return current.} ``Everest in fog with amnesia.''\\
+\ans{Legal HC move? Only if the successor's objective is strictly higher than the current state's (e.g.\ $>-2$). Equal or worse is not legal.}
+\kw{Gets stuck}: \kw{local max} (better than all neighbors, not global); \kw{plateau} (flat region) = \kw{flat local max} (no exit) or \kw{shoulder} (has exit uphill); \kw{ridge} (string of local maxima not directly connected).\\
++ fast, minimal memory. -- incomplete; 8-queens solves only 14\%.
+\subsection{Fixes / variants}
+\begin{itemize}
+\item \kw{Sideways moves}: allow equal moves with a cap (8Q: 14\%$\to$94\%, slower).
+\item \kw{Stochastic}: random uphill move (better = likelier). \kw{First-choice}: take first improving successor (many successors). \kw{Random restart}: rerun from random starts.
+\item \kw{Beam search}: keep $k$ states; generate ALL successors of all $k$; keep best $k$ overall (may all come from one parent). Better than $k$ independent restarts: effort goes to promising areas.
+\item \kw{Simulated annealing}: pick a RANDOM successor; uphill: always take; downhill: take with prob.\ $e^{-\Delta E/T}$; $T$ decreases over time. Right schedule $\Rightarrow$ global max; cooling too fast $\Rightarrow$ stuck.
+\end{itemize}
+\hlbox{$\Delta E=\text{obj(cur)}-\text{obj(next)}$ ($>0$ downhill); \;$P(\text{accept})=e^{-\Delta E/T}$}
+Bigger drop or colder $T$ $\Rightarrow$ less likely. Schedules: fast $T_k=aT_{k-1}$; Cauchy $T_0/k$; Boltzmann $T_0/(1{+}\log(1{+}k))$.\\
+\ex{$T{=}10,\Delta E{=}1$: $e^{-0.1}\approx0.90$. \;$T{=}6.56,\Delta E{=}2$: $e^{-0.305}\approx0.74$.}\\
+{$e^{-x}$: .05$\to$.951 \;.1$\to$.905 \;.2$\to$.819 \;.25$\to$.779 \;.3$\to$.741 \;.5$\to$.607 \;.75$\to$.472 \;1$\to$.368 \;1.5$\to$.223 \;2$\to$.135 \;3$\to$.050}\\
+\ans{Disadvantage of HC: gets stuck at local maxima/plateaus/ridges. Fix: simulated annealing (allows some downhill moves), or random restarts / beam search.}
+
+%==================== GA ====================
+\section{5 \;Genetic algorithms}
+\begin{enumerate}[leftmargin=8pt]
+\item Population of $P$ random individuals (strings).
+\item \kw{Fitness} of each (can = objective fn).
+\item \kw{Selection}: random but favors fit: prob.\ $\propto$ fitness, or \kw{tournament} (draw $k$, keep best 2).
+\item \kw{Crossover} each parent pair $\to$ \textbf{2 children}.
+\item \kw{Mutation}: each gene independently changed w/ prob.\ $m$ (often $1/\text{length}$).
+\item Children = next generation. Repeat until good enough.
+\end{enumerate}
+\kw{One-point}: pick split; C1 = P1 head + P2 tail, C2 = P2 head + P1 tail (keeps neighbors together, never both ends). \kw{N-point}: alternate blocks. \kw{Uniform}: each gene from random parent (position doesn't matter, e.g.\ knapsack). \kw{Arithmetic} (reals only): average genes; \kw{single arithmetic}: average only at split point.\\
+\ex{split after bit 3:}\\
+{\ttfamily\footnotesize P1 = 101|000110011\\P2 = 110|101110011\\
+C1 = 101|101110011}\; P1 head + P2 tail\\
+{\ttfamily\footnotesize C2 = 110|000110011}\; P2 head + P1 tail\\
+\warn{Show the split bar and label which parent each part came from.}\\
+\hlbox{\kw{Why both}: crossover = big jumps, combines good parts of 2 parents. Mutation = local exploration, only source of new gene values.}
+\subsection{Schema}
+Template with fixed positions + \texttt{*} wildcards (\texttt{246*****}); matching strings are \kw{instances}. \kw{Schema theorem}: above-avg-fitness schemas grow exponentially in the population. GAs work best when blocks of positions matter together.\\
+\kw{Find a shared schema}: compare column by column; same value in ALL individuals $\Rightarrow$ may fix it, else \texttt{*}.\\
+\ex{}{\ttfamily\footnotesize 101000110011\\110101110011\\100000111011\\001000010010\\
+\textbf{*********01*}} \;(cols 10--11 always 0,1)
+\subsection{Design a GA = 3 answers}
+(1) \kw{Encoding} (every string must be a valid solution) (2) \kw{fitness} (3) \kw{operators}.
+\begin{itemize}
+\item \kw{Knapsack}: 1 bit per item (1 = packed); fitness = total value if $\le$ weight limit, else 0; uniform crossover; flip bits.
+\item \kw{8-queens}: 8 ints, row of each column's queen; fitness = $-$(attacking pairs); one-point; mutate to random row 1--8.
+\item \kw{Map coloring}: color label per region; fitness = $-$(same-color neighbors); any crossover; random color.
+\item \kw{Curve fit}: real-valued coefficients; fitness = $-$error; arithmetic crossover; small random nudges.
+\end{itemize}
+Integers: don't average; mutate to random (or nearby) in-range value.
+
+%==================== GAMES ====================
+\section{6 \;Adversarial search}
+Assumes: 2 players (MAX first, MIN), turn-taking, deterministic, perfect information, \kw{zero-sum}. Game: to-move, actions, terminal test, utility (win 1 / tie 1/2 / loss 0).
+\subsection{Minimax}
+\hlbox{{val = utility if terminal; MAX node: max of children; MIN node: min of children. Values from MAX's view; fill bottom-up.}}
+DFS through the whole tree: time $b^m$, space $bm$. Optimal vs optimal opponent. Impractical for real games.
+\subsection{Alpha-beta pruning}
+$\alpha$ = best MAX can guarantee so far (lower bound); $\beta$ = best MIN can guarantee (upper bound). Start $\alpha{=}{-}\infty,\beta{=}{+}\infty$; pass DOWN.
+\begin{itemize}
+\item MAX node: $\alpha=\max(\alpha,\text{child})$. MIN node: $\beta=\min(\beta,\text{child})$.
+\item \textbf{Prune remaining children as soon as $\alpha\ge\beta$.}
+\item Same answer as minimax. Best ordering $\Rightarrow b^{m/2}$ (2$\times$ deeper); typical $b^{3m/4}$. Order matters!
+\end{itemize}
+\ex{MAX root; MIN children with leaves [3,12,8] [2,4,6] [14,5,2].}\\
+{MIN$_1$: $\beta$ 3$\to$3$\to$3, returns 3; root $\alpha=3$.\\
+MIN$_2$($\alpha$=3): leaf 2 $\Rightarrow\beta=2\le\alpha$ $\Rightarrow$ \textbf{prune 4,6}; returns $\le$2.\\
+MIN$_3$($\alpha$=3): $\beta$ 14$\to$5$\to$2; returns 2 (no prune).\\
+Root = max(3, $\le$2, 2) = \textbf{3}; play left.}\\
+\ans{Why prune? MAX already has 3; MIN$_2$ is $\le$2 so MAX never picks it.}
+\subsection{Heuristic minimax}
+Cut off at depth limit (better: at \kw{quiescent} positions, no wild swings). Score cutoffs with an \kw{evaluation fn} = estimate of utility: fast, correlated with winning, matches utility at terminals, within utility range. Usually a \kw{weighted sum of features} (e.g.\ material). \kw{Forward pruning}: only expand $n$ best moves (risky; alpha-beta is always safe). Checkers (Chinook), chess (Deep Blue). Go ($b\approx250$) too big $\Rightarrow$ simulations.\\
+\kw{Expectiminimax}: \kw{chance nodes} = $\sum P(\text{child})\cdot\text{val(child)}$. \ex{$.4(-10)+.6(10)=2$.} Eval scale matters, not just order.
+
+%==================== PROBABILITY ====================
+\section{7 \;Probability}
+Why: theoretical ignorance, practical ignorance, laziness. Decision theory = probability + utility $\Rightarrow$ maximize \emph{expected} utility. $P$(event) = fraction of possible worlds (sample space).
+$0\le P\le1$; \;$P(\neg A)=1-P(A)$\\ $P(A\lor B)=P(A)+P(B)-P(A,B)$\\
+Mutually exclusive: $P(A\lor B)=P(A)+P(B)$. \kw{Random variable}: value per world. \kw{Distribution}: value $\to$ prob (sums to 1). 2 dice: $P(\text{sum}{=}2)=\frac1{36}$, $P(7)=\frac6{36}$.\\
+\hlbox{$E[X]=\sum_x x\,P(X{=}x)$}\ex{die: 3.5; win \$10 w.p.\ .3 else lose \$2: $3-1.4=\$1.60$.}
+
+%==================== BAYES ====================
+\section{8 \;Conditional prob., Bayes, independence}
+\hlbox{%
+\textbf{Conditional}: $P(A|B)=\frac{P(A,B)}{P(B)}$\\
+\textbf{Product}: $P(A,B)=P(A)P(B|A)=P(B)P(A|B)$\\
+\textbf{Bayes}: $P(B|A)=\dfrac{P(A|B)\,P(B)}{P(A)}$\\
+\textbf{Evidence}: $P(A)=P(A|B)P(B)+P(A|\neg B)P(\neg B)$\\
+\textbf{Chain}: $P(A_1,..,A_n)=P(A_1)P(A_2|A_1)P(A_3|A_1,A_2)\cdots$}
+posterior $P(B|A)$ = likelihood $P(A|B)$ $\times$ prior $P(B)$ / evidence $P(A)$. Infers hidden cause from observed evidence.\\
+\ex{disease 1\%, test always + if sick, 2\% false +: $P(+)=.01+.99(.02)=.0298$; $P(\text{sick}|+)=.01/.0298\approx\mathbf{.336}$.}\\
+\ex{50\% fair / 50\% heads-1/4 coin, see HHH: $P(\text{HHH})=\frac12\cdot\frac18+\frac12\cdot\frac1{64}=\frac9{128}$; $P(\text{fair}|\text{HHH})=\frac{1/16}{9/128}=\mathbf{8/9}$.}
+\subsection{Independence}
+\hlbox{\kw{Indep.}: $P(A|B)=P(A)$, equivalently $P(A,B)=P(A)P(B)$\\
+\kw{Cond.\ indep.\ given $C$}: $P(A,B|C)=P(A|C)P(B|C)$,\\ equivalently $P(A|B,C)=P(A|C)$}
+Neither implies the other. \kw{Test}: ``would learning B change my belief in A?'' (indep.); same question when C is already known (cond.\ indep.).\\
+\kw{Answer template}: name the relationship, then explain via a hidden common cause.
+\begin{itemize}
+\item \kw{Neither}: one directly affects the other. \ans{A (fair) and B (roll 6): fairness directly changes P(6).}
+\item \kw{Cond.\ indep., not indep.}: linked only through a common cause C. \ans{B and C (two rolls) are cond.\ indep.\ given A: if we know how the die is weighted, roll 1 says nothing about roll 2. Without A they're dependent: a 6 is evidence the die is weighted toward 6.}
+\end{itemize}
+\ex{$P(B|A)=\frac16$; $P(A)=\frac23\Rightarrow P(A,B)=P(A)P(B|A)=\frac23\cdot\frac16=\mathbf{\frac19}$.}\\
+\ex{pick fair or heads-1/4 coin, flip twice: $P(H_1)=\frac38$, $P(H_1)P(H_2)=\frac9{64}\approx.141\neq P(H_1,H_2)=\frac5{32}\approx.156$ (dependent); given coin: $\frac12\cdot\frac12=\frac14$ (cond.\ indep.).}
+
+%==================== NAIVE BAYES ====================
+\section{9 \;Naive Bayes \& text}
+\kw{Classification}: one label per input. Supervised: learn from \kw{training set}, measure on unseen \kw{test set}. \kw{Naive assumption}: features cond.\ independent given the class (usually false, works anyway).
+\hlbox{{predict $\arg\max_c\; P(c)\prod_i P(x_i|c)$\\
+$P(c)=\frac{\#\text{ examples in }c}{\#\text{ examples}}$, \;$P(x_i|c)=\frac{\#\text{ in }c\text{ with }x_i}{\#\text{ in }c}$}}
+Drop $P(x)$ (same for all classes). Real prob: normalize $P(c|x)=\text{score}_c/\sum\text{scores}$. Don't multiply $P(x_i)$'s for $P(x)$ (features aren't independent).\\
+\ex{tennis: Sunny,Hot,High,Strong. Yes $\frac9{14}\cdot\frac29\cdot\frac29\cdot\frac39\cdot\frac39\approx.0035$; No $\frac5{14}\cdot\frac35\cdot\frac25\cdot\frac45\cdot\frac35\approx.0411$ $\Rightarrow$ \textbf{No} (92\%).}
+\subsection{Bag of words}
+Ignore order, count words (loses ``not bad''). $P(c)$ = fraction of \emph{documents}.\\
+\hlbox{$P(w|c)=\dfrac{\text{count}(w\text{ in }c)}{\text{total \textbf{words} in }c}$}Repeated word multiplies again. Long docs: sum logs.
+\subsection{Laplace (add-one) smoothing}
+Unseen word $\Rightarrow P(w|c)=0\Rightarrow$ whole product 0. Don't call it impossible just because it's not in the training data (new words, typos).
+\hlbox{$P(w|c)=\dfrac{\text{count}(w,c)+1}{\text{words in }c+|V|}$}$|V|$ = \# unique words in vocab.\\
+\ex{+ ``good cheesy fun'', ``really entertaining movie'', ``surprisingly good movie''; $-$ ``watch a good movie instead'', ``not fun or worth your time''. Test ``good fun movie''. $P(+)=\frac35,P(-)=\frac25$; words: + 9, $-$ 11; $|V|{=}15$.}\\
+{\small\begin{tabular}{@{}lllll@{}}
+ & good & fun & movie & score\\\midrule
++ raw & 2/9 & 1/9 & 2/9 & .0033\\
+$-$ raw & 1/11 & 1/11 & 1/11 & .0003\\
++ smooth & 3/24 & 2/24 & 3/24 & .000781\\
+$-$ smooth & 2/26 & 2/26 & 2/26 & .000182\\
+\end{tabular}}\\
+Smoothed: $.000781/(.000781{+}.000182)=\mathbf{81.1\%}$ positive.
+
+%==================== CHOOSE ====================
+\section{Which approach? (short answers)}
+{\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.12in}>{\raggedright\arraybackslash}p{0.8in}@{}}
+Need path, equal costs, shallow & BFS\\
+Tight memory, deep tree & DFS / IDS\\
+Varying costs, no heuristic & UCS (optimal)\\
+Varying costs + admiss.\ $h$ & A* (optimal, fewer nodes)\\
+Fast answer, optimal not needed & Greedy\\
+Only final state matters & Hill climb + restarts\\
+Many local maxima & Simulated annealing\\
+Combinable good parts & Genetic algorithm\\
+2-player zero-sum & Minimax + $\alpha\beta$\\
+Too big to search to end & Heuristic minimax\\
+Hidden cause from evidence & Bayes\\
+Label documents & Naive Bayes + smoothing\\
+\end{tabular}}
+
+%==================== PATTERNS ====================
+\section{Practice-exam patterns}
+\subsection{Search tree (practice Q1)}
+{\footnotesize Node $h$; (edge cost). A3 $\to$ B1(2), C3(1), D2(2). B$\to$\textbf{E0}(3), F3(1). C$\to$G1(1), H2(2). D$\to$I1(1), J1(2). F$\to$K1(2), L1(3). G$\to$M1(2), N1(3). H$\to$\textbf{O0}(2). I$\to$P1(2), \textbf{Q0}(1). J$\to$R2(3). Goals E, O, Q.}\\
+\kw{BFS}: expand A, B, C, D, E $\Rightarrow$ path \textbf{A-B-E}.\\
+\kw{A*} ($f=g+h$, ties left first):\\
+{\footnotesize\begin{tabular}{@{}ll@{}}
+Pop & new children (f)\\\midrule
+A(3) & B 2+1=3, C 1+3=4, D 2+2=4\\
+B(3) & E 5+0=5, F 3+3=6\\
+C(4) & G 2+1=3, H 3+2=5\\
+G(3) & M 4+1=5, N 5+1=6\\
+D(4) & I 3+1=4, J 4+1=5\\
+I(4) & P 5+1=6, Q 4+0=4\\
+Q(4) & goal popped; nothing left $\le4$: stop\\
+\end{tabular}}\\
+Order A,B,C,G,D,I,Q $\Rightarrow$ path \textbf{A-D-I-Q} (cost 4).
+\subsection{N-queens objective (practice Q2)}
+Queens (col,row): (1,3) (2,1) (3,2) (4,2). Check every pair: same row? $|\Delta r|=|\Delta c|$?\\
+(3,2)-(4,2) same row \checkmark; (2,1)-(3,2) diagonal \checkmark; other 4 pairs safe $\Rightarrow$ 2 pairs $\Rightarrow$ objective \textbf{$-2$}. 4 queens = 6 pairs; 8 queens = 28 pairs.\\
+\ans{Successor: move one queen in its column. Legal HC move iff new objective $>-2$.}
+\subsection{Alpha-beta recipe}
+\begin{enumerate}[leftmargin=8pt]
+\item Go depth-first, left to right; carry $(\alpha,\beta)$ down from the parent.
+\item At a leaf, return its value. Back at a MAX node, raise $\alpha$; at a MIN node, lower $\beta$.
+\item The moment $\alpha\ge\beta$ at a node, cross out its remaining children.
+\item Return the node's value to its parent; continue.
+\end{enumerate}
+\subsection{Exam habits}
+\begin{itemize}
+\item Write the expanded \emph{order} and the returned \emph{path} (both are asked).
+\item State your tie-break rule. Show $g$, $h$, $f$ for every node you add.
+\item ``Explain'': one sentence of reason, using the vocabulary (admissible, local maximum, conditionally independent\ldots).
+\item Probabilities: write the formula first, then plug in numbers, and leave the answer as a fraction.
+\end{itemize}
+
+\end{multicols*}
+\end{document}
