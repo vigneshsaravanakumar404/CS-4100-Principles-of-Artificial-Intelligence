@@ -22,31 +22,6 @@
 | **Instructor**              | Rose Sloan |
 | **Textbook**                | *Artificial Intelligence: A Modern Approach*, 4th ed. (Russell & Norvig) |
 
-## 🗓️ Important Dates
-
-| Date | Assignment |
-| :--- | :--------- |
-| September 16 | Homework 0 due |
-| October 5 | Homework 1 due |
-| October 9 | Final project proposal due |
-| October 19 | Midterm exam |
-| October 26 | Final project literature review due |
-| November 9 | Homework 2 due |
-| November 9 | Final project first progress report due |
-| November 23 | Final project final progress report due |
-| November 30 | Homework 3 due |
-| December 7 | Final project due |
-
-## 📊 Grading Breakdown
-
-| Component | Weight |
-| :-------- | :----- |
-| Programming Assignments | 30% |
-| Exams (midterm + final) | 30% |
-| Final Project | 25% |
-| Labs | 10% |
-| Miscellaneous | 5% |
-
 ## 🏛️ Repository Structure
 
 ```
