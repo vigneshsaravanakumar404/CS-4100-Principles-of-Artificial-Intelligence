@@ -33,3 +33,10 @@ Requests below are must-haves; anything else needed to meet the principle gets a
   Example: 8-puzzle, "tiles can move anywhere" gives h = number of misplaced tiles.
   Also: max of admissible heuristics is admissible; pattern databases.
 - UCS: expand the lowest g (cost so far); goal-test when popped; optimal, no heuristic
+
+## Naive Bayes (from Q&A)
+- Recipe: count, divide, multiply, compare (Bayes with the denominator dropped)
+- "great fun" mini example: raw scores, the zero from an unseen word, then Laplace smoothing (75% positive)
+
+## Layout
+- 4 columns, 0.15in margins; font sized to fill both sides (8.9pt as of v2)

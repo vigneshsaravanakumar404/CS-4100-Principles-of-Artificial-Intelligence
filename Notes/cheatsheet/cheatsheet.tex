@@ -42,7 +42,7 @@
 \newcommand{\ans}[1]{{\color{hd}\itshape``#1''}}
 
 \begin{document}
-\fontsize{8.4}{9.3}\selectfont
+\fontsize{8.9}{9.85}\selectfont
 \begin{multicols*}{4}
 
 %==================== AGENTS ====================
@@ -273,6 +273,16 @@ Neither implies the other. \kw{Test}: ``would learning B change my belief in A?'
 \kw{Classification}: one label per input. Supervised: learn from \kw{training set}, measure on unseen \kw{test set}. \kw{Naive assumption}: features cond.\ independent given the class (usually false, works anyway).
 \hlbox{{predict $\arg\max_c\; P(c)\prod_i P(x_i|c)$\\
 $P(c)=\frac{\#\text{ examples in }c}{\#\text{ examples}}$, \;$P(x_i|c)=\frac{\#\text{ in }c\text{ with }x_i}{\#\text{ in }c}$}}
+\kw{Recipe}: count $\to$ divide $\to$ multiply $\to$ compare. Score$_c$ = prior $\times$ each feature's $P(\cdot|c)$; biggest score wins. It is Bayes with the denominator dropped.\\
+\ex{Is ``great fun'' + or $-$? Train: + ``great movie'', + ``fun fun'', $-$ ``boring movie'', $-$ ``not great''. $P(\pm)=\frac24$; 4 words per class; $|V|{=}5$.}\\
+{\footnotesize\begin{tabular}{@{}llll@{}}
+ & great & fun & score ($\times$ prior $\frac12$)\\\midrule
++ raw & 1/4 & 2/4 & $\frac1{16}$\\
+$-$ raw & 1/4 & \textbf{0}/4 & \textbf{0}\\
++ smooth & 2/9 & 3/9 & $\frac6{162}$\\
+$-$ smooth & 2/9 & 1/9 & $\frac2{162}$\\
+\end{tabular}}\\
+One unseen word zeroes the raw $-$ score. Smoothed ($\frac{\text{count}+1}{4+5}$): $P(+)=\frac{6}{6+2}=\mathbf{75\%}$.
 Drop $P(x)$ (same for all classes). Real prob: normalize $P(c|x)=\text{score}_c/\sum\text{scores}$. Don't multiply $P(x_i)$'s for $P(x)$ (features aren't independent).\\
 \ex{tennis: Sunny,Hot,High,Strong. Yes $\frac9{14}\cdot\frac29\cdot\frac29\cdot\frac39\cdot\frac39\approx.0035$; No $\frac5{14}\cdot\frac35\cdot\frac25\cdot\frac45\cdot\frac35\approx.0411$ $\Rightarrow$ \textbf{No} (92\%).}
 \subsection{Bag of words}
@@ -282,14 +292,14 @@ Ignore order, count words (loses ``not bad''). $P(c)$ = fraction of \emph{docume
 Unseen word $\Rightarrow P(w|c)=0\Rightarrow$ whole product 0. Don't call it impossible just because it's not in the training data (new words, typos).
 \hlbox{$P(w|c)=\dfrac{\text{count}(w,c)+1}{\text{words in }c+|V|}$}$|V|$ = \# unique words in vocab.\\
 \ex{+ ``good cheesy fun'', ``really entertaining movie'', ``surprisingly good movie''; $-$ ``watch a good movie instead'', ``not fun or worth your time''. Test ``good fun movie''. $P(+)=\frac35,P(-)=\frac25$; words: + 9, $-$ 11; $|V|{=}15$.}\\
-{\small\begin{tabular}{@{}lllll@{}}
+{\footnotesize\begin{tabular}{@{}lllll@{}}
  & good & fun & movie & score\\\midrule
 + raw & 2/9 & 1/9 & 2/9 & .0033\\
 $-$ raw & 1/11 & 1/11 & 1/11 & .0003\\
 + smooth & 3/24 & 2/24 & 3/24 & .000781\\
 $-$ smooth & 2/26 & 2/26 & 2/26 & .000182\\
 \end{tabular}}\\
-Smoothed: $.000781/(.000781{+}.000182)=\mathbf{81.1\%}$ positive.
+Smoothed: $P(+)=\frac{.000781}{.000781+.000182}=\mathbf{81.1\%}$
 
 %==================== CHOOSE ====================
 \section{Which approach? (short answers)}
