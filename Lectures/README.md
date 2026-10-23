@@ -13,3 +13,5 @@ Lecture slides from Prof. Sloan, in the order they were covered.
 | 6 | [6_csps.pptx](6_csps.pptx) | Arc, path and k-consistency, backtracking with variable and value ordering, forward checking, minimax, alpha-beta |
 | 7 | [7_games.pptx](7_games.pptx) | Heuristic minimax and evaluation functions, probability basics, expected value, expectiminimax |
 | 8 | [8_conditional.pptx](8_conditional.pptx) | Bayes' theorem, independence, Naive Bayes classification, bag-of-words text classification |
+| 9 | [9_naivebayes.pptx](9_naivebayes.pptx) | Quiz 1 logistics and scope, literature review tips, Naive Bayes review, bag-of-words, Laplace smoothing |
+| 10 | [10_languagemodeling.pptx](10_languagemodeling.pptx) | Beyond bag of words: language modeling |

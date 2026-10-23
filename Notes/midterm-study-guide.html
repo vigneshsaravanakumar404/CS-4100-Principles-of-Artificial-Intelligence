@@ -1,0 +1,713 @@
+<title>CS 4100 Midterm Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: exam-booklet reading column with a sticky topic rail; yellow "highlighter" marks what goes on the cheat sheet. */
+:root {
+  --paper: #f7f9fc;
+  --card: #ffffff;
+  --ink: #17202e;
+  --muted: #566278;
+  --rule: #d9dfe9;
+  --blue: #2450b3;
+  --blue-soft: #e6ecf9;
+  --mark: #fde68a;
+  --mark-ink: #4a3800;
+  --good: #1d7a4a;
+  --good-soft: #e3f3ea;
+  --warn: #a44a12;
+  --warn-soft: #fbeee2;
+  --prune: #a5afc0;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Literata", Georgia, "Times New Roman", serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10151e; --card: #171e2a; --ink: #e3e8f1; --muted: #9aa6ba; --rule: #2a3445;
+    --blue: #8fb0ff; --blue-soft: #1c2840; --mark: #5c4a10; --mark-ink: #ffe9a6;
+    --good: #6fd19c; --good-soft: #15291f; --warn: #f0a46c; --warn-soft: #2e1f14; --prune: #4f5a6c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10151e; --card: #171e2a; --ink: #e3e8f1; --muted: #9aa6ba; --rule: #2a3445;
+  --blue: #8fb0ff; --blue-soft: #1c2840; --mark: #5c4a10; --mark-ink: #ffe9a6;
+  --good: #6fd19c; --good-soft: #15291f; --warn: #f0a46c; --warn-soft: #2e1f14; --prune: #4f5a6c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.62;
+}
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem 4rem;
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 3rem;
+}
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-block: 1.25rem 3rem; } }
+
+/* Topic rail */
+nav.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self: start; font-family: var(--f-display); }
+.rail h2 { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 .6rem; }
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.rail a { display: flex; gap: .55rem; align-items: baseline; padding: .3rem .5rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: .93rem; }
+.rail a:hover, .rail a:focus-visible { background: var(--blue-soft); outline: none; }
+.rail .n { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); min-width: 1.3rem; }
+.rail a.done .t { text-decoration: line-through; text-decoration-color: var(--good); color: var(--muted); }
+.rail a.done .n { color: var(--good); }
+.progress { margin-top: 1rem; font-size: .8rem; color: var(--muted); }
+.bar { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; margin-top: .35rem; }
+.bar i { display: block; height: 100%; width: 0; background: var(--good); transition: width .3s; }
+@media (max-width: 860px) {
+  nav.rail { position: static; }
+  .rail ol { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .rail a { border: 1px solid var(--rule); padding: .2rem .55rem; font-size: .85rem; }
+}
+
+/* Masthead */
+header.mast { border-bottom: 2px solid var(--ink); padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+.eyebrow { font-family: var(--f-mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; margin: .3rem 0 .6rem; text-wrap: balance; letter-spacing: -.01em; }
+.lede { max-width: 62ch; color: var(--muted); margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; font-size: .88rem; color: var(--muted); }
+.legend span { display: inline-flex; gap: .4rem; align-items: center; }
+
+/* Sections */
+section.topic { padding-block: 1.5rem 1rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+h2.st { font-family: var(--f-display); font-weight: 700; font-size: 1.65rem; margin: 0; text-wrap: balance; line-height: 1.15; }
+h2.st .num { font-family: var(--f-mono); font-weight: 400; font-size: .9rem; color: var(--blue); margin-right: .5rem; vertical-align: .2em; }
+.src { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+h3 { font-family: var(--f-display); font-weight: 700; font-size: 1.12rem; margin: 1.6rem 0 .4rem; }
+p, li { max-width: 68ch; }
+ul, ol.steps { padding-left: 1.25rem; }
+li { margin-block: .2rem; }
+.content { min-width: 0; }
+.done-box { display: inline-flex; gap: .45rem; align-items: center; font-family: var(--f-display); font-size: .85rem; color: var(--muted); cursor: pointer; user-select: none; }
+.done-box input { width: 1.05rem; height: 1.05rem; accent-color: var(--good); }
+
+/* Marks */
+mark, .cs { background: var(--mark); color: var(--mark-ink); padding: 0 .2em; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.swatch { width: 1.6rem; height: .9rem; border-radius: 3px; display: inline-block; }
+code, .m { font-family: var(--f-mono); font-size: .88em; }
+.m { white-space: nowrap; }
+b, strong { font-weight: 600; }
+
+.callout { border-left: 3px solid var(--blue); background: var(--blue-soft); padding: .75rem 1rem; border-radius: 0 8px 8px 0; margin-block: 1rem; }
+.callout.exam { border-color: var(--warn); background: var(--warn-soft); }
+.callout.exam .lab { color: var(--warn); }
+.callout .lab { display: block; font-family: var(--f-display); font-weight: 700; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: .2rem; }
+.callout p { margin: .3rem 0; }
+
+.formula { font-family: var(--f-mono); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: .7rem 1rem; margin-block: .8rem; overflow-x: auto; font-size: .92rem; line-height: 1.7; }
+.formula .cs { padding: .05em .3em; }
+
+.worked { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: .9rem 1.1rem; margin-block: 1rem; }
+.worked > .lab { font-family: var(--f-display); font-weight: 700; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--good); }
+.worked p { margin: .45rem 0; }
+.trace { font-family: var(--f-mono); font-size: .85rem; }
+
+.tbl { overflow-x: auto; margin-block: 1rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--f-display); font-weight: 700; font-size: .8rem; letter-spacing: .04em; color: var(--muted); background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td.y { color: var(--good); font-weight: 600; }
+td.no { color: var(--warn); font-weight: 600; }
+td code { white-space: nowrap; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.two > div { min-width: 0; }
+.pill { display: inline-block; font-family: var(--f-display); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .12rem .5rem; border-radius: 99px; }
+.pill.in { background: var(--good-soft); color: var(--good); }
+.pill.out { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--blue-soft); color: var(--blue); }
+
+figure { margin: 1rem 0; }
+figure .svgbox { overflow-x: auto; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: .5rem; }
+figcaption { font-size: .85rem; color: var(--muted); margin-top: .4rem; max-width: 68ch; }
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+svg .edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg .edge.pruned { stroke: var(--prune); stroke-dasharray: 5 4; }
+svg .node { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
+svg .node.goal { fill: var(--good-soft); stroke: var(--good); }
+svg .node.path { stroke: var(--blue); stroke-width: 3; }
+svg .edge.path { stroke: var(--blue); stroke-width: 3; }
+svg .leaf.pruned { fill: var(--paper); stroke: var(--prune); }
+svg text.pruned { fill: var(--prune); }
+svg text.val { fill: var(--blue); font-weight: 600; }
+svg text.small { font-size: 11px; fill: var(--muted); }
+
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); }
+a { color: var(--blue); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <nav class="rail" aria-label="Topics">
+    <h2>Topics</h2>
+    <ol id="toc">
+      <li><a href="#exam"><span class="n">00</span><span class="t">The exam</span></a></li>
+      <li><a href="#agents"><span class="n">01</span><span class="t">Agents</span></a></li>
+      <li><a href="#uninformed"><span class="n">02</span><span class="t">Uninformed search</span></a></li>
+      <li><a href="#informed"><span class="n">03</span><span class="t">Informed search</span></a></li>
+      <li><a href="#local"><span class="n">04</span><span class="t">Local search</span></a></li>
+      <li><a href="#ga"><span class="n">05</span><span class="t">Genetic algorithms</span></a></li>
+      <li><a href="#games"><span class="n">06</span><span class="t">Adversarial search</span></a></li>
+      <li><a href="#prob"><span class="n">07</span><span class="t">Probability</span></a></li>
+      <li><a href="#bayes"><span class="n">08</span><span class="t">Bayes &amp; independence</span></a></li>
+      <li><a href="#nb"><span class="n">09</span><span class="t">Naive Bayes</span></a></li>
+      <li><a href="#choose"><span class="n">10</span><span class="t">Choosing an approach</span></a></li>
+    </ol>
+    <div class="progress"><span id="progtext">0 of 11 read</span><div class="bar"><i id="progbar"></i></div></div>
+  </nav>
+
+  <main class="content">
+    <header class="mast">
+      <div class="eyebrow">CS 4100 · Prof. Sloan · Lectures 1–9</div>
+      <h1>Midterm study guide</h1>
+      <p class="lede">Everything on the official topic list, condensed from the slides, with each algorithm worked by hand the way the exam asks. Read top to bottom, then tick each section off.</p>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--mark)"></i>Highlighted = goes on the cheat sheet</span>
+        <span><span class="pill in">On exam</span></span>
+        <span><span class="pill low">Lower priority</span> covered in lecture, not on topic list</span>
+      </div>
+    </header>
+
+    <!-- 00 -->
+    <section class="topic" id="exam">
+      <div class="sec-head"><h2 class="st"><span class="num">00</span>The exam</h2><label class="done-box"><input type="checkbox" id="d-exam" data-sec="exam">Read</label></div>
+      <div class="two">
+        <div>
+          <h3>Format</h3>
+          <ul>
+            <li>Paper, closed book, 100 minutes. Bring a pencil.</li>
+            <li>One cheat sheet page, both sides allowed.</li>
+            <li>No code or pseudocode. All math is doable by hand.</li>
+            <li><b>Problem-solving:</b> run an algorithm on a small example, or compute a probability.</li>
+            <li><b>Short answer:</b> how, when, or why you would use an approach. Some questions say "explain"; do it.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Scope</h3>
+          <ul>
+            <li><span class="pill in">In</span> Everything through lecture 9 (Naive Bayes, Oct 14).</li>
+            <li><span class="pill out">Out</span> CSPs and arc consistency (confirmed on Piazza).</li>
+            <li><span class="pill out">Out</span> Exact big-O per algorithm. Know the general picture.</li>
+            <li><span class="pill out">Out</span> Language modeling (lecture 10) and later.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">
+        <span class="lab">Prof. Sloan's checklist, from lecture 9</span>
+        <p>For every algorithm, know: (1) how to run it on a small example, (2) when to use it, (3) its main advantages and disadvantages, (4) the vocabulary. Each section below follows that pattern.</p>
+      </div>
+    </section>
+
+    <!-- 01 -->
+    <section class="topic" id="agents">
+      <div class="sec-head"><h2 class="st"><span class="num">01</span>Agents</h2><label class="done-box"><input type="checkbox" id="d-agents" data-sec="agents">Read</label></div>
+      <p class="src">Lecture 1</p>
+      <h3>Definitions</h3>
+      <ul>
+        <li><mark><b>Agent:</b> perceives an environment through <b>sensors</b> and acts on it through <b>actuators</b>.</mark></li>
+        <li><b>Agent function:</b> maps the percept sequence (everything sensed so far) to an action. The <b>agent program</b> implements it. It can't be a lookup table, since there are far too many sequences.</li>
+        <li><mark><b>Rational agent:</b> for each percept sequence, picks the action expected to maximize its performance measure, given its percepts and built-in knowledge.</mark> Rational doesn't mean omniscient. Success is judged by results.</li>
+      </ul>
+
+      <h3>PEAS: defining a task environment</h3>
+      <div class="tbl"><table>
+        <tr><th>Letter</th><th>Question</th><th>Automated taxi</th></tr>
+        <tr><td><b>P</b>erformance</td><td>What counts as success? Goals can compete.</td><td>Safety, speed, legality, passenger comfort</td></tr>
+        <tr><td><b>E</b>nvironment</td><td>What is out there?</td><td>Roads, traffic, pedestrians, weather, passenger</td></tr>
+        <tr><td><b>A</b>ctuators</td><td>What can it do?</td><td>Steering, accelerator, brakes, horn, display</td></tr>
+        <tr><td><b>S</b>ensors</td><td>What can it perceive?</td><td>Cameras, GPS, speedometer, distance sensors, touchscreen</td></tr>
+      </table></div>
+      <p>The lecture also did the robot vacuum (P: dirt removed, speed, coverage. E: room, furniture, dirt. A: wheels, vacuum. S: bump and dirt sensors) and robot soccer.</p>
+
+      <h3>Environment types</h3>
+      <div class="tbl"><table>
+        <tr><th>Dimension</th><th>Question to ask</th></tr>
+        <tr><td>Fully vs. partially observable</td><td>Can the sensors see the whole relevant state?</td></tr>
+        <tr><td>Single vs. multi-agent</td><td>Are there other agents? Then cooperative or competitive?</td></tr>
+        <tr><td>Deterministic vs. stochastic</td><td>Is the next state fully determined by the current state and action?</td></tr>
+        <tr><td>Episodic vs. sequential</td><td>Do earlier decisions affect later ones?</td></tr>
+        <tr><td>Static vs. dynamic</td><td>Can the world change while the agent thinks? <b>Semidynamic:</b> the world doesn't change, but the time taken counts (chess with a clock).</td></tr>
+        <tr><td>Discrete vs. continuous</td><td>Are time, states and actions in countable steps?</td></tr>
+        <tr><td>Known vs. unknown</td><td>Does the agent know the rules? Not the same thing as observability.</td></tr>
+      </table></div>
+      <div class="tbl"><table>
+        <tr><th>Example</th><th>Observable</th><th>Agents</th><th>Determ.</th><th>Episodic</th><th>Static</th><th>Discrete</th></tr>
+        <tr><td>Crossword</td><td>Fully</td><td>Single</td><td>Det.</td><td>Seq.</td><td>Static</td><td>Discrete</td></tr>
+        <tr><td>Chess with clock</td><td>Fully</td><td>Multi</td><td>Det.</td><td>Seq.</td><td>Semi</td><td>Discrete</td></tr>
+        <tr><td>Poker</td><td>Partially</td><td>Multi</td><td>Stoch.</td><td>Seq.</td><td>Static</td><td>Discrete</td></tr>
+        <tr><td>Taxi driving</td><td>Partially</td><td>Multi</td><td>Stoch.</td><td>Seq.</td><td>Dynamic</td><td>Continuous</td></tr>
+        <tr><td>Image classification</td><td>Fully</td><td>Single</td><td>Det.</td><td>Episodic</td><td>Semi</td><td>Continuous</td></tr>
+      </table></div>
+
+      <h3>Agent types, simplest to most capable</h3>
+      <div class="tbl"><table>
+        <tr><th>Type</th><th>Decides using</th><th>Weakness</th></tr>
+        <tr><td><b>Simple reflex</b></td><td>Current percept only, with if-condition-then-action rules ("if dirty, suck"). Example: Braitenberg vehicles.</td><td>No memory. Fails when key information isn't currently visible.</td></tr>
+        <tr><td><b>Model-based reflex</b></td><td>Rules plus an <b>internal state</b>, kept up to date with a <b>transition model</b> (what my actions do) and a <b>sensor model</b> (how percepts reflect the world).</td><td>Still reacts to now. Doesn't plan ahead.</td></tr>
+        <tr><td><b>Goal-based</b></td><td>Internal state plus a goal. Considers the consequences of actions ("brake <i>because</i> I don't want to hit the car").</td><td>A goal is binary. It can't trade off speed against safety, or handle partial success.</td></tr>
+        <tr><td><b>Utility-based</b></td><td>A <b>utility function</b> scoring states. Maximizes (expected) utility, so it handles competing goals and degrees of success.</td><td>A good utility function is hard to write, and it must match the real performance measure.</td></tr>
+      </table></div>
+      <p><b>Learning agents</b> can be any of the above. Their parts: the <b>performance element</b> picks actions, the <b>learning element</b> improves it, the <b>critic</b> judges how well it is doing, and the <b>problem generator</b> suggests exploratory actions.</p>
+      <p><b>State representations:</b> <i>atomic</i> (a black box, like the city you're in), <i>factored</i> (variables with values, like GPS, fuel, raining), <i>structured</i> (objects and their relationships).</p>
+    </section>
+
+    <!-- 02 -->
+    <section class="topic" id="uninformed">
+      <div class="sec-head"><h2 class="st"><span class="num">02</span>Search problems &amp; uninformed search</h2><label class="done-box"><input type="checkbox" id="d-uninformed" data-sec="uninformed">Read</label></div>
+      <p class="src">Lecture 2</p>
+      <h3>Defining a search problem</h3>
+      <p>Assumes a single agent and an environment that is discrete, fully observable and deterministic. You need six parts:</p>
+      <div class="formula"><span class="cs">states · initial state · goal state(s) · actions · transition model · action cost function</span></div>
+      <div class="worked">
+        <span class="lab">Example: sliding block puzzle</span>
+        <p><b>States:</b> where every tile is. <b>Initial:</b> any configuration. <b>Goal:</b> tiles in order, blank last. <b>Actions:</b> move the blank up, down, left or right. <b>Transition:</b> the blank swaps with that neighbor. <b>Cost:</b> 1 per move.</p>
+      </div>
+      <p><b>Search tree</b> vocabulary: <i>expanding</i> a node generates its successors. The set of generated but not yet expanded nodes is the <mark><b>frontier</b></mark>. The data structure used for the frontier decides which algorithm you get.</p>
+
+      <h3>The algorithms</h3>
+      <div class="tbl"><table>
+        <tr><th>Algorithm</th><th>Frontier</th><th>Expands next</th><th>Key facts</th></tr>
+        <tr><td><b>BFS</b></td><td>FIFO queue</td><td>Shallowest node</td><td><mark>Finds the shallowest solution.</mark> Optimal only if every action costs the same. Exponential memory.</td></tr>
+        <tr><td><b>DFS</b></td><td>LIFO stack</td><td>Deepest node</td><td>Returns the first path it finds, which may not be the cheapest. Can loop forever on cycles or infinite paths. <mark>Linear memory.</mark></td></tr>
+        <tr><td><b>UCS</b> (Dijkstra)</td><td>Priority queue by <code>g(n)</code></td><td>Lowest path cost so far</td><td>Optimal with positive costs, <b>if</b> you goal-test when a node is <i>popped</i>, not when it is added.</td></tr>
+        <tr><td>Depth-limited</td><td>Stack</td><td>DFS that won't go past depth <i>l</i></td><td>Fails if every solution is deeper than <i>l</i>.</td></tr>
+        <tr><td>Iterative deepening</td><td>Stack</td><td>DLS with <i>l</i> = 1, 2, 3, …</td><td>Completeness and shallowest solution like BFS, memory like DFS.</td></tr>
+        <tr><td>Bidirectional</td><td>Two frontiers</td><td>Searches forward from the start and backward from the goal</td><td>Two trees of depth d/2 instead of one of depth d. Needs predecessors to be computable.</td></tr>
+      </table></div>
+
+      <h3>Evaluating a search algorithm</h3>
+      <div class="formula"><span class="cs">Complete?</span> finds a solution if one exists · <span class="cs">Optimal?</span> finds the cheapest · <span class="cs">Time</span> nodes generated · <span class="cs">Space</span> max nodes in memory<br>b = branching factor · d = depth of shallowest solution · m = max depth</div>
+      <div class="tbl"><table>
+        <tr><th></th><th>Complete</th><th>Optimal</th><th>Time</th><th>Space</th></tr>
+        <tr><td>BFS</td><td class="y">Yes*</td><td>If costs equal</td><td>Exponential <code>b^d</code></td><td class="no">Exponential <code>b^d</code></td></tr>
+        <tr><td>DFS</td><td class="no">No</td><td class="no">No</td><td>Exponential <code>b^m</code></td><td class="y">Linear <code>bm</code></td></tr>
+        <tr><td>UCS</td><td class="y">Yes</td><td class="y">Yes</td><td>Exponential</td><td>Exponential</td></tr>
+        <tr><td>Iterative deepening</td><td class="y">Yes*</td><td>If costs equal</td><td>Exponential <code>b^d</code></td><td class="y">Linear <code>bd</code></td></tr>
+        <tr><td>Bidirectional</td><td class="y">Yes*</td><td>If costs equal</td><td><code>b^(d/2)</code></td><td><code>b^(d/2)</code></td></tr>
+      </table></div>
+      <p style="font-size:.88rem;color:var(--muted)">* when b is finite. You don't need the exact formulas, just the general picture.</p>
+      <div class="callout exam">
+        <span class="lab">What Prof. Sloan expects (Piazza)</span>
+        <p><mark>All uninformed search takes exponential time. DFS uses less space than BFS (linear vs. exponential).</mark> BFS stops at the shallowest goal, so on a shallow goal it is faster.</p>
+        <p>Practice exam answer: <i>BFS is faster here because it terminates at the shallowest solution. DFS is more space-efficient because it only stores the current branch, not a whole layer.</i></p>
+      </div>
+      <div class="callout">
+        <span class="lab">Trace convention from the practice solution</span>
+        <p>List a node as "expanded" when you take it off the frontier. The practice BFS answer lists A, B, C, D, <b>then E</b> (the goal), so the goal counts as the last node expanded. Break ties left to right.</p>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="topic" id="informed">
+      <div class="sec-head"><h2 class="st"><span class="num">03</span>Informed search &amp; heuristics</h2><label class="done-box"><input type="checkbox" id="d-informed" data-sec="informed">Read</label></div>
+      <p class="src">Lectures 2–3</p>
+      <p>A <mark><b>heuristic</b> <code>h(n)</code> estimates the cost from n to the nearest goal.</mark> It uses knowledge from outside the state graph, like straight-line distance on a map.</p>
+      <div class="tbl"><table>
+        <tr><th></th><th>Priority (lowest first)</th><th>Optimal?</th><th>Notes</th></tr>
+        <tr><td><b>Greedy best-first</b></td><td><mark><code>h(n)</code></mark></td><td class="no">No</td><td>Rushes toward whatever looks closest. Complete only in finite spaces. Very good or very bad depending on h.</td></tr>
+        <tr><td><b>A*</b></td><td><mark><code>f(n) = g(n) + h(n)</code></mark></td><td class="y">Yes, if h is admissible</td><td>UCS plus greedy. Like UCS, it only returns a goal once that goal reaches the top of the queue.</td></tr>
+      </table></div>
+
+      <h3>Admissibility</h3>
+      <div class="formula"><span class="cs">admissible ⇔ h(n) ≤ true cheapest cost from n to a goal, for every n</span> (never overestimates, so h(goal) = 0)</div>
+      <p><b>Why A* is then optimal:</b> a suboptimal goal sits in the queue with priority C′ &gt; C. Every node on the optimal path has <code>g + h ≤ C</code>, because h underestimates. So the optimal path's nodes always come off the queue first.</p>
+
+      <h3>How to build an admissible heuristic</h3>
+      <ul>
+        <li><mark><b>Relax the problem:</b> remove a constraint, so you get the same states plus extra legal moves. The cost of the optimal solution to the relaxed problem is admissible</mark>, since every real solution is also a relaxed solution.</li>
+        <li>8-puzzle: "a tile can move anywhere" gives <b>h₁ = number of misplaced tiles</b>. "A tile can move to any adjacent square, even an occupied one" gives <b>h₂ = sum of Manhattan distances</b>.</li>
+        <li>Towers of Hanoi: number of discs not on the right peg. This is admissible because each such disc needs at least one move.</li>
+        <li><b>Pattern databases:</b> precompute exact costs for a subproblem (such as placing tiles 1–4 only). Admissible, since you must solve the subproblem anyway.</li>
+        <li><b>Combine:</b> <code>h(n) = max(h₁, h₂, …)</code> of admissible heuristics is still admissible, and better.</li>
+        <li>Heuristics learned from experience (a weighted sum of features) are hard to guarantee admissible.</li>
+      </ul>
+      <p><b>Dominance:</b> if both are admissible and <code>h₂(n) ≥ h₁(n)</code> everywhere, h₂ dominates. A* with h₂ never expands more nodes. <mark>A closer underestimate is a better heuristic.</mark> <b>Effective branching factor b*</b> is the branching factor of a uniform tree with the same depth and node count. A good heuristic gets b* close to 1.</p>
+
+      <figure>
+        <div class="svgbox">
+          <svg viewBox="0 0 560 210" width="560" height="210" role="img" aria-label="Example graph: S to A cost 1, S to B cost 2, A to C cost 1, A to G cost 6, C to G cost 2, B to G cost 3. Heuristics S=4, A=3, B=2, C=2, G=0.">
+            <line class="edge path" x1="70" y1="105" x2="210" y2="45"/>
+            <line class="edge" x1="70" y1="105" x2="210" y2="165"/>
+            <line class="edge path" x1="210" y1="45" x2="350" y2="45"/>
+            <line class="edge" x1="210" y1="45" x2="480" y2="105"/>
+            <line class="edge path" x1="350" y1="45" x2="480" y2="105"/>
+            <line class="edge" x1="210" y1="165" x2="480" y2="105"/>
+            <text x="128" y="64">1</text><text x="128" y="152">2</text>
+            <text x="276" y="36">1</text><text x="330" y="88">6</text>
+            <text x="420" y="66">2</text><text x="345" y="152">3</text>
+            <circle class="node path" cx="70" cy="105" r="26"/><text x="70" y="101" text-anchor="middle">S</text><text class="small" x="70" y="117" text-anchor="middle">h=4</text>
+            <circle class="node path" cx="210" cy="45" r="26"/><text x="210" y="41" text-anchor="middle">A</text><text class="small" x="210" y="57" text-anchor="middle">h=3</text>
+            <circle class="node" cx="210" cy="165" r="26"/><text x="210" y="161" text-anchor="middle">B</text><text class="small" x="210" y="177" text-anchor="middle">h=2</text>
+            <circle class="node path" cx="350" cy="45" r="26"/><text x="350" y="41" text-anchor="middle">C</text><text class="small" x="350" y="57" text-anchor="middle">h=2</text>
+            <circle class="node goal path" cx="480" cy="105" r="26"/><text x="480" y="101" text-anchor="middle">G</text><text class="small" x="480" y="117" text-anchor="middle">h=0</text>
+          </svg>
+        </div>
+        <figcaption>Practice graph. Edge labels are costs. Bold blue is the optimal path S→A→C→G, cost 4. The heuristic is admissible: A really costs 3 from G, B 3, C 2, S 4.</figcaption>
+      </figure>
+      <div class="worked">
+        <span class="lab">Worked: four searches on that graph (ties broken alphabetically)</span>
+        <p><b>Greedy (by h):</b> expand S → frontier A(3), B(2) → expand B → G(0) → expand G. <b>Returns S→B→G, cost 5. Not optimal.</b></p>
+        <p><b>UCS (by g):</b> S(0) → A(1), B(2) → expand A: C(2), G(7) → expand B: G improves to 5 → expand C: G improves to 4 → expand G(4). Returns S→A→C→G, cost 4.</p>
+        <p class="trace">A* (by g+h):<br>
+        expand S(0+4=4) → A: 1+3=4, B: 2+2=4<br>
+        expand A(4)      → C: 2+2=4, G: 7+0=7<br>
+        expand B(4)      → G via B: 5+0=5, better than 7<br>
+        expand C(4)      → G via C: 4+0=4, better than 5<br>
+        expand G(4)      → goal popped, stop</p>
+        <p><b>A* returns S→A→C→G, cost 4. Optimal</b>, because h is admissible. Note that G was generated three times but only <i>returned</i> once it was popped.</p>
+        <p><b>BFS:</b> S, A, B, then C and G at depth 2. Returns S→A→G (cost 7). Shallowest, but not cheapest.</p>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="topic" id="local">
+      <div class="sec-head"><h2 class="st"><span class="num">04</span>Local search</h2><label class="done-box"><input type="checkbox" id="d-local" data-sec="local">Read</label></div>
+      <p class="src">Lectures 3–4</p>
+      <p><mark><b>Local search</b> keeps only the current state(s), not paths.</mark> Use it when you only need a good final state and don't care how you got there: n-queens, sudoku, TSP, scheduling. It uses very little memory and works for optimization problems.</p>
+      <p>An <mark><b>objective function</b> scores a state. Higher is better.</mark> You can get one by negating a heuristic: <code>obj = −h</code>.</p>
+
+      <h3>N-queens setup (used on the practice exam)</h3>
+      <ul>
+        <li><b>State:</b> one queen per column. <b>Move/successor:</b> move one queen to another row in its own column, giving n(n−1) successors.</li>
+        <li><mark><b>Objective:</b> −(number of pairs of queens attacking each other)</mark>. Count every pair sharing a row or diagonal. The goal is 0.</li>
+      </ul>
+
+      <h3>Hill climbing ("Everest in fog with amnesia")</h3>
+      <p>Look at all successors and move to the best one, <b>but only if it is strictly better than the current state</b>. Otherwise stop and return the current state.</p>
+      <div class="callout exam">
+        <span class="lab">Practice exam pattern</span>
+        <p>"Is this successor a legal hill-climbing move?" <mark>Legal only if its objective is strictly higher than the current state's.</mark> Equal or worse is not legal, unless sideways moves are allowed.</p>
+      </div>
+      <h3>Where hill climbing gets stuck: the state space landscape</h3>
+      <div class="tbl"><table>
+        <tr><th>Feature</th><th>What it is</th></tr>
+        <tr><td><mark><b>Local maximum</b></mark></td><td>Better than all its neighbors, but not the global maximum.</td></tr>
+        <tr><td><b>Plateau</b></td><td>Connected states that all have the same value.</td></tr>
+        <tr><td>· Flat local maximum</td><td>A plateau with no exit to anything better.</td></tr>
+        <tr><td>· Shoulder</td><td>A plateau that does connect to something better. Sideways moves can escape it.</td></tr>
+        <tr><td><b>Ridge</b></td><td>A sequence of local maxima close together but not directly connected. Hard to navigate.</td></tr>
+      </table></div>
+      <p>Pros: fast, tiny memory. Con: <mark>gets stuck at local maxima</mark>. In 8-queens it solves only 14% of random starts.</p>
+
+      <h3>Fixes and variants</h3>
+      <ul>
+        <li><b>Sideways moves:</b> allow equal-value moves, with a cap on consecutive ones to avoid infinite loops. 8-queens goes from 14% to 94% solved, but takes longer.</li>
+        <li><b>Stochastic:</b> pick randomly among the uphill moves, weighted toward better ones. <b>First-choice:</b> take the first improving successor you generate. Good when there are thousands of successors.</li>
+        <li><b>Random restart:</b> run again from new random states until you hit a goal.</li>
+        <li><mark><b>Beam search (k states):</b> generate all successors of all k states and keep the best k overall.</mark> They may all come from one parent. Better than k independent restarts, because effort flows to the promising regions.</li>
+        <li><mark><b>Simulated annealing:</b> pick a <i>random</i> successor. Uphill: always take it. Downhill: take it with probability <code>e^(−ΔE/T)</code>.</mark> The temperature T decreases over time, so downhill moves become rarer. The right cooling schedule guarantees the global max, but cooling too fast leaves you stuck.</li>
+      </ul>
+      <div class="formula">ΔE = obj(current) − obj(next)  (positive for a downhill move)<br><span class="cs">P(accept downhill) = e^(−ΔE / T)</span>  bigger drop or colder T → less likely<br>Schedules: fast T<sub>k</sub> = a·T<sub>k−1</sub> · Cauchy T<sub>k</sub> = T₀/k · Boltzmann T<sub>k</sub> = T₀ / (1 + log(1+k))</div>
+      <div class="worked">
+        <span class="lab">Worked (from lecture)</span>
+        <p>T = 10, and the move goes from 6 clashes to 7, so ΔE = 1. P = e<sup>−1/10</sup> ≈ <b>0.90</b>. Later, at T = 6.56 with ΔE = 2: e<sup>−2/6.56</sup> ≈ <b>0.74</b>.</p>
+      </div>
+      <div class="callout exam">
+        <span class="lab">Short-answer template</span>
+        <p>"Disadvantage of hill climbing? Fix?" → <i>It can get stuck at a local maximum (or a plateau or ridge). Simulated annealing avoids this by sometimes accepting downhill moves. Random restarts or beam search also help.</i></p>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="topic" id="ga">
+      <div class="sec-head"><h2 class="st"><span class="num">05</span>Genetic algorithms</h2><label class="done-box"><input type="checkbox" id="d-ga" data-sec="ga">Read</label></div>
+      <p class="src">Lectures 4–5</p>
+      <p>A population of candidate solutions evolves. Inspired by evolution: population, diversity, heredity, selection.</p>
+      <ol class="steps">
+        <li>Start with <b>P</b> random individuals, encoded as sequences (often bit strings).</li>
+        <li>Score each with the <b>fitness function</b>. This can be the objective function.</li>
+        <li><b>Selection:</b> pick parents randomly but favor the fit, either with probability proportional to fitness, or by drawing k random individuals and keeping the best 2 (tournament).</li>
+        <li><b>Crossover</b> each pair to get <b>two children</b>.</li>
+        <li><b>Mutation:</b> for each gene of each child, independently change it with a small probability m, often 1/length.</li>
+        <li>The children form the next generation. Repeat until a solution is good enough.</li>
+      </ol>
+
+      <h3>Crossover types</h3>
+      <div class="tbl"><table>
+        <tr><th>Type</th><th>How</th><th>When</th></tr>
+        <tr><td><mark><b>One-point</b></mark></td><td>Pick one split point. Child 1 = P1's start + P2's end. Child 2 = P2's start + P1's end.</td><td>The most common. Keeps neighboring genes together. Never keeps both ends together.</td></tr>
+        <tr><td>N-point</td><td>N split points. Alternate blocks between parents.</td><td></td></tr>
+        <tr><td>Uniform</td><td>Each gene independently from P1 or P2.</td><td>When position doesn't matter, as in knapsack.</td></tr>
+        <tr><td>(Single) arithmetic</td><td>Average the genes, or only the gene at the split point.</td><td>Real-valued encodings only.</td></tr>
+      </table></div>
+      <div class="worked">
+        <span class="lab">Worked: the practice exam's crossover, split after bit 3</span>
+        <p class="trace">P1 = <b>101</b>|000110011<br>P2 = <u>110</u>|101110011<br>C1 = <b>101</b>|101110011  (P1 head + P2 tail)<br>C2 = <u>110</u>|000110011  (P2 head + P1 tail)</p>
+        <p>Always show the split and label which parent each part came from. Any split point is accepted.</p>
+      </div>
+      <p><b>Why both operators?</b> <mark>Crossover makes big jumps and combines information from two parents. Mutation explores nearby, and is the only way to get gene values that aren't in the population yet.</mark></p>
+
+      <h3>Schemas</h3>
+      <p>A <mark><b>schema</b> is a template with fixed positions and <code>*</code> wildcards, such as <code>246*****</code>. Every string that matches it is an <i>instance</i>.</mark> <b>Schema theorem:</b> if a schema's instances have above-average fitness, the number of instances grows exponentially over generations. GAs work best when blocks of positions matter together.</p>
+      <div class="worked">
+        <span class="lab">Worked: a schema shared by all four practice individuals</span>
+        <p class="trace">101000110011<br>110101110011<br>100000111011<br>001000010010<br>column by column, positions 10 and 11 are always 0 and 1  →  <b>*********01*</b></p>
+        <p>Method: compare each column. If every individual has the same bit there, you may fix it. Otherwise write <code>*</code>. Position 3 is 1,0,0,1, so it must be a star. A schema with more fixed positions is also correct, as long as every individual matches.</p>
+      </div>
+
+      <h3>Designing a GA for a new problem</h3>
+      <p>Answer three things. (1) <b>Encoding:</b> every string must be a valid solution. (2) <b>Fitness function.</b> (3) <b>Crossover and mutation</b> that fit the encoding.</p>
+      <div class="tbl"><table>
+        <tr><th>Problem</th><th>Encoding</th><th>Fitness</th><th>Operators</th></tr>
+        <tr><td>Knapsack</td><td>One bit per item (1 = packed)</td><td>Total value if under the weight limit, else 0</td><td>Uniform or any crossover. Flip bits.</td></tr>
+        <tr><td>8-queens</td><td>8 integers, the row of each column's queen</td><td>−(attacking pairs)</td><td>One-point. Mutation sets a random row (1–8).</td></tr>
+        <tr><td>Map coloring</td><td>One color label per region</td><td>−(adjacent same-color pairs)</td><td>Any crossover. Mutate to a random color.</td></tr>
+        <tr><td>Curve fitting</td><td>Real-valued coefficients</td><td>−(error)</td><td>Arithmetic crossover. Small random nudges.</td></tr>
+      </table></div>
+      <p style="font-size:.9rem">Integer genes: mutate to a random in-range value, or to a nearby one. Don't average integers.</p>
+    </section>
+
+    <!-- 06 -->
+    <section class="topic" id="games">
+      <div class="sec-head"><h2 class="st"><span class="num">06</span>Adversarial search</h2><label class="done-box"><input type="checkbox" id="d-games" data-sec="games">Read</label></div>
+      <p class="src">Lectures 6–7</p>
+      <p><b>Assumptions:</b> two players (MAX moves first, then MIN), turn-taking, deterministic, perfect information, <b>zero-sum</b> (good for one is bad for the other). Examples: chess, checkers, Go, tic-tac-toe. Game state vocabulary: to-move, actions, terminal test, utility (for example win 1, loss 0, tie ½).</p>
+
+      <h3>Minimax</h3>
+      <div class="formula"><span class="cs">value(n) = utility(n) if terminal · max over children if MAX to move · min over children if MIN to move</span></div>
+      <p>Values are always from MAX's point of view. Compute bottom-up, then MAX picks the child with the best value. Minimax explores the tree depth-first, the whole way down: time is exponential <code>b^m</code>, space is linear <code>bm</code>. Not practical for real games.</p>
+
+      <h3>Alpha-beta pruning</h3>
+      <ul>
+        <li><mark><b>α</b> = the best value MAX can guarantee so far (a lower bound). <b>β</b> = the best value MIN can guarantee so far (an upper bound).</mark> Start with α = −∞ and β = +∞, and pass them down the tree.</li>
+        <li>At a MAX node: α = max(α, child value). At a MIN node: β = min(β, child value).</li>
+        <li><mark><b>Prune as soon as α ≥ β</b></mark>: skip that node's remaining children, because the opponent would never let play reach here.</li>
+        <li>It gives the <b>same answer as minimax</b>, only faster. How much it saves depends on <b>move ordering</b>: best-first ordering gives <code>b^(m/2)</code>, so you can search twice as deep. Typical is about <code>b^(3m/4)</code>.</li>
+      </ul>
+      <figure>
+        <div class="svgbox">
+          <svg viewBox="0 0 600 260" width="600" height="260" role="img" aria-label="Alpha-beta example tree. MAX root with three MIN children. Leaves 3,12,8; 2,4,6; 14,5,2. Leaves 4 and 6 are pruned. Root value 3.">
+            <line class="edge" x1="300" y1="40" x2="110" y2="120"/>
+            <line class="edge" x1="300" y1="40" x2="300" y2="120"/>
+            <line class="edge" x1="300" y1="40" x2="490" y2="120"/>
+            <line class="edge" x1="110" y1="120" x2="50" y2="210"/><line class="edge" x1="110" y1="120" x2="110" y2="210"/><line class="edge" x1="110" y1="120" x2="170" y2="210"/>
+            <line class="edge" x1="300" y1="120" x2="240" y2="210"/><line class="edge pruned" x1="300" y1="120" x2="300" y2="210"/><line class="edge pruned" x1="300" y1="120" x2="360" y2="210"/>
+            <line class="edge" x1="490" y1="120" x2="430" y2="210"/><line class="edge" x1="490" y1="120" x2="490" y2="210"/><line class="edge" x1="490" y1="120" x2="550" y2="210"/>
+            <polygon class="node" points="300,18 324,52 276,52"/><text class="val" x="300" y="47" text-anchor="middle">3</text><text class="small" x="335" y="40">MAX</text>
+            <polygon class="node" points="86,104 134,104 110,138"/><text class="val" x="110" y="120" text-anchor="middle">3</text>
+            <polygon class="node" points="276,104 324,104 300,138"/><text class="val" x="300" y="120" text-anchor="middle">≤2</text>
+            <polygon class="node" points="466,104 514,104 490,138"/><text class="val" x="490" y="120" text-anchor="middle">2</text>
+            <text class="small" x="530" y="116">MIN</text>
+            <rect class="node" x="34" y="200" width="32" height="26" rx="4"/><text x="50" y="218" text-anchor="middle">3</text>
+            <rect class="node" x="94" y="200" width="32" height="26" rx="4"/><text x="110" y="218" text-anchor="middle">12</text>
+            <rect class="node" x="154" y="200" width="32" height="26" rx="4"/><text x="170" y="218" text-anchor="middle">8</text>
+            <rect class="node" x="224" y="200" width="32" height="26" rx="4"/><text x="240" y="218" text-anchor="middle">2</text>
+            <rect class="leaf pruned" x="284" y="200" width="32" height="26" rx="4"/><text class="pruned" x="300" y="218" text-anchor="middle">4</text>
+            <rect class="leaf pruned" x="344" y="200" width="32" height="26" rx="4"/><text class="pruned" x="360" y="218" text-anchor="middle">6</text>
+            <rect class="node" x="414" y="200" width="32" height="26" rx="4"/><text x="430" y="218" text-anchor="middle">14</text>
+            <rect class="node" x="474" y="200" width="32" height="26" rx="4"/><text x="490" y="218" text-anchor="middle">5</text>
+            <rect class="node" x="534" y="200" width="32" height="26" rx="4"/><text x="550" y="218" text-anchor="middle">2</text>
+            <text class="small" x="300" y="250" text-anchor="middle">dashed = pruned</text>
+          </svg>
+        </div>
+        <figcaption>The classic alpha-beta example. MAX's triangle points up, MIN's points down.</figcaption>
+      </figure>
+      <div class="worked">
+        <span class="lab">Worked: alpha-beta, left to right</span>
+        <p class="trace">MIN₁ (α=−∞, β=∞): leaves 3 → β=3, 12 → β=3, 8 → β=3. Returns 3.<br>
+        Root: α = 3.<br>
+        MIN₂ (α=3, β=∞): leaf 2 → β=2. Now α=3 ≥ β=2 → <b>prune 4 and 6</b>. Returns ≤2.<br>
+        MIN₃ (α=3, β=∞): 14 → β=14, 5 → β=5, 2 → β=2. Returns 2. (No prune: 2 was the last leaf.)<br>
+        Root = max(3, ≤2, 2) = <b>3</b>. MAX plays the left move.</p>
+        <p>Why prune at MIN₂? MAX already has 3 guaranteed on the left. MIN₂ will be at most 2, so MAX would never choose it, whatever 4 and 6 are.</p>
+        <p>If MIN₃'s leaves came in the order 2, 5, 14, it would prune after the 2. Move ordering matters.</p>
+      </div>
+
+      <h3>Heuristic minimax</h3>
+      <ul>
+        <li>Cut the search off early (a <b>depth limit</b>) and score the cutoff nodes with an <mark><b>evaluation function</b>: an estimate of utility</mark>.</li>
+        <li>A good evaluation function is fast, correlates with the real chance of winning, matches true utility at terminal states, and stays within the utility range.</li>
+        <li>The common form is a <b>weighted sum of features</b> (for example material count in chess). Weights come from experts or are learned.</li>
+        <li>Better cutoffs only stop at <b>quiescent</b> positions, where the evaluation won't swing wildly next move (no pending captures).</li>
+        <li><b>Forward pruning:</b> only expand the n best-looking moves. Faster, but it can prune a good move, unlike alpha-beta, which is always safe.</li>
+        <li>In practice: Chinook (checkers, depth about 20) and Deep Blue (chess) used heuristic minimax plus alpha-beta. Go's branching factor (about 250–350) is too big, so it uses simulations.</li>
+      </ul>
+      <div class="callout">
+        <span class="lab"><span class="pill low">Lower priority</span> Expectiminimax</span>
+        <p>For games with dice or other chance. Add <b>chance nodes</b>, whose value is the probability-weighted average of their children: <code>Σ P(child)·value(child)</code>. Example: a coin with 40% heads, where heads is −10 and tails is +10: 0.4(−10) + 0.6(10) = 2. With chance nodes, the evaluation function's actual scale matters, not just its ordering.</p>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="topic" id="prob">
+      <div class="sec-head"><h2 class="st"><span class="num">07</span>Probability basics</h2><label class="done-box"><input type="checkbox" id="d-prob" data-sec="prob">Read</label></div>
+      <p class="src">Lecture 7</p>
+      <p><b>Why probability?</b> Theoretical ignorance, practical ignorance (missing information), and laziness (it's too much work to model everything). <b>Decision theory = probability + utility</b>: a rational agent maximizes <i>expected</i> utility.</p>
+      <p>P(event) = the fraction of possible worlds (the <b>sample space</b>) where it happens.</p>
+      <div class="formula">
+        0 ≤ P(A) ≤ 1 · P(certain) = 1 · <span class="cs">P(¬A) = 1 − P(A)</span><br>
+        <span class="cs">P(A ∨ B) = P(A) + P(B) − P(A,B)</span>   (just P(A)+P(B) if they are mutually exclusive)<br>
+        P(A,B) = joint probability that <i>both</i> happen
+      </div>
+      <p>A <b>random variable</b> takes a value in each world (for example Total = the sum of two dice). Its <b>probability distribution</b> maps each value to its probability: P(Total=2) = 1/36, P(Total=7) = 6/36.</p>
+      <div class="formula"><span class="cs">E[X] = Σ<sub>x</sub> x · P(X = x)</span>   the probability-weighted average</div>
+      <div class="worked">
+        <span class="lab">Worked</span>
+        <p>One fair die: E = (1+2+3+4+5+6)/6 = <b>3.5</b>. A bet that wins $10 with probability 0.3 and loses $2 otherwise: E = 0.3(10) + 0.7(−2) = <b>$1.60</b>.</p>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="topic" id="bayes">
+      <div class="sec-head"><h2 class="st"><span class="num">08</span>Conditional probability, Bayes &amp; independence</h2><label class="done-box"><input type="checkbox" id="d-bayes" data-sec="bayes">Read</label></div>
+      <p class="src">Lecture 8</p>
+      <div class="formula">
+        Conditional:  <span class="cs">P(A | B) = P(A, B) / P(B)</span><br>
+        Product / chain rule:  <span class="cs">P(A, B) = P(A) · P(B | A) = P(B) · P(A | B)</span><br>
+        Bayes:  <span class="cs">P(B | A) = P(A | B) · P(B) / P(A)</span>   posterior = likelihood × prior / evidence<br>
+        Evidence (total probability):  <span class="cs">P(A) = P(A | B)P(B) + P(A | ¬B)P(¬B)</span><br>
+        Chain rule for n events:  P(A₁,…,Aₙ) = P(A₁) P(A₂|A₁) P(A₃|A₁,A₂) …
+      </div>
+      <p>Vocabulary: P(B) is the <b>prior</b>, P(A|B) the <b>likelihood</b>, P(A) the <b>evidence</b>, and P(B|A) the <b>posterior</b>. Bayes lets you infer something hidden (the cause) from something observed (the evidence).</p>
+      <div class="worked">
+        <span class="lab">Worked: the rare disease (lecture)</span>
+        <p>1% have the disease. The test always catches it, and it is negative 98% of the time when the person is healthy, so there is a 2% false-positive rate.</p>
+        <p class="trace">P(+) = 0.01·1 + 0.99·0.02 = 0.0298<br>P(disease | +) = 0.01 / 0.0298 ≈ <b>0.336</b></p>
+        <p>Only about a third, because healthy people vastly outnumber sick ones.</p>
+      </div>
+      <div class="worked">
+        <span class="lab">Worked: fair or weighted coin (lecture)</span>
+        <p>Prior: 50% fair, 50% weighted (heads ¼). Three heads come up.</p>
+        <p class="trace">P(HHH) = ½·(1/8) + ½·(1/64) = 9/128<br>P(fair | HHH) = (1/8 · ½) / (9/128) = <b>8/9</b></p>
+      </div>
+
+      <h3>Independence vs. conditional independence</h3>
+      <div class="formula">
+        Independent:  <span class="cs">P(A | B) = P(A)  ⇔  P(A, B) = P(A) P(B)</span><br>
+        Conditionally independent given C:  <span class="cs">P(A, B | C) = P(A | C) P(B | C)  ⇔  P(A | B, C) = P(A | C)</span>
+      </div>
+      <p><mark>Neither implies the other.</mark> Test independence by asking: "If I learned B, would my belief about A change?" Test conditional independence with the same question, assuming C is already known.</p>
+      <div class="worked">
+        <span class="lab">Worked: the practice exam's die (may or may not be fair)</span>
+        <p><b>A</b> = die is fair, <b>B</b> = first roll is 6, <b>C</b> = second roll is even.</p>
+        <p><b>A and B: neither.</b> Whether the die is fair directly changes the chance of rolling a 6. There's no third variable you could condition on to separate them.</p>
+        <p><b>B and C: conditionally independent given A, but not independent.</b> If you know whether the die is fair (or how it's weighted), the first roll tells you nothing about the second. If you don't, a 6 on roll one is evidence about the weighting, which changes your belief about roll two.</p>
+        <p class="trace">P(B | A) = 1/6<br>P(A, B) = P(A)·P(B | A) = 2/3 · 1/6 = <b>1/9</b></p>
+      </div>
+      <div class="worked">
+        <span class="lab">Worked: the same idea with numbers (lecture)</span>
+        <p>Pick a fair coin or a heads-¼ coin at random, then flip it twice. Let A = first flip heads, B = second flip heads.</p>
+        <p class="trace">P(A) = P(B) = ½·½ + ½·¼ = 3/8 → P(A)P(B) = 9/64 ≈ 0.141<br>P(A,B) = ½·¼ + ½·(1/16) = 5/32 ≈ 0.156  ≠ 0.141  → not independent<br>Given fair coin: P(A,B|fair) = ¼ = ½·½  → conditionally independent</p>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section class="topic" id="nb">
+      <div class="sec-head"><h2 class="st"><span class="num">09</span>Naive Bayes &amp; text classification</h2><label class="done-box"><input type="checkbox" id="d-nb" data-sec="nb">Read</label></div>
+      <p class="src">Lectures 8–9</p>
+      <p><b>Classification:</b> assign each input exactly one label from a fixed set (spam, sentiment, diagnosis). It uses <b>supervised learning</b>: estimate probabilities from a labeled <b>training set</b>, then measure on a <b>test set</b> you never touch during training.</p>
+      <p><mark><b>Naive assumption:</b> the features are conditionally independent given the class.</mark> This is usually false, but it is close enough to work well.</p>
+      <div class="formula">
+        <span class="cs">predict  argmax<sub>c</sub>  P(c) · Π<sub>i</sub> P(x<sub>i</sub> | c)</span><br>
+        P(c) = (# training examples in c) / (# examples)<br>
+        P(x<sub>i</sub> | c) = (# examples in c with x<sub>i</sub>) / (# examples in c)<br>
+        Skip P(x): it's the same for every class. To get a real probability, normalize:  P(c|x) = score(c) / Σ<sub>c′</sub> score(c′)
+      </div>
+      <div class="worked">
+        <span class="lab">Worked: play tennis? Sunny, Hot, High humidity, Strong wind</span>
+        <p>From the 14-day table: 9 Yes, 5 No.</p>
+        <div class="tbl"><table>
+          <tr><th></th><th>P(c)</th><th>Sunny</th><th>Hot</th><th>High</th><th>Strong</th><th>Product</th></tr>
+          <tr><td>Yes</td><td>9/14</td><td>2/9</td><td>2/9</td><td>3/9</td><td>3/9</td><td>≈ 0.0035</td></tr>
+          <tr><td>No</td><td>5/14</td><td>3/5</td><td>2/5</td><td>4/5</td><td>3/5</td><td>≈ 0.0411</td></tr>
+        </table></div>
+        <p>No wins, so predict <b>No</b>. Normalized, P(No | x) = 0.0411 / (0.0411 + 0.0035) ≈ <b>92%</b>.</p>
+        <p>The second lecture example (Rain, Mild, High, Strong): Yes = 9/14 · 3/9 · 4/9 · 3/9 · 3/9 ≈ 0.0106. No = 5/14 · 2/5 · 2/5 · 4/5 · 3/5 ≈ 0.0274. Predict <b>No</b>.</p>
+      </div>
+
+      <h3>Text: the bag-of-words model</h3>
+      <ul>
+        <li>Ignore word order. Only count how often each word appears. You lose information: "not bad" becomes "not" + "bad".</li>
+        <li>Prior: P(c) = fraction of documents labeled c.</li>
+        <li><mark>P(w | c) = (count of w in class c) / (total words in class c)</mark>. These are word counts, not document counts.</li>
+        <li>A repeated word multiplies in again: P("really really good" | +) = P(really|+)² · P(good|+).</li>
+        <li>Long documents: add log probabilities to avoid underflow.</li>
+      </ul>
+
+      <h3>Laplace (add-one) smoothing</h3>
+      <p><b>Problem:</b> a word never seen in class c gives P(w|c) = 0, which zeroes the whole product whatever the other words say. We shouldn't call something impossible just because it isn't in the training data. Unseen words show up often, from new words, typos and huge vocabularies.</p>
+      <div class="formula"><span class="cs">P(w | c) = (count(w, c) + 1) / (total words in c + |V|)</span>   |V| = vocabulary size (unique words)</div>
+      <div class="worked">
+        <span class="lab">Worked: classify "Good fun movie" (lecture)</span>
+        <p class="trace">Training:  + "Good cheesy fun"  + "Really entertaining movie"  + "Surprisingly good movie"<br>
+        &nbsp;          − "Watch a good movie instead"  − "Not fun or worth your time"<br>
+        P(+) = 3/5, P(−) = 2/5 · words: + has 9, − has 11 · |V| = 15</p>
+        <div class="tbl"><table>
+          <tr><th></th><th>good</th><th>fun</th><th>movie</th><th>Score</th></tr>
+          <tr><td>+ unsmoothed</td><td>2/9</td><td>1/9</td><td>2/9</td><td>3/5 · 4/729 ≈ 0.0033</td></tr>
+          <tr><td>− unsmoothed</td><td>1/11</td><td>1/11</td><td>1/11</td><td>2/5 · 1/1331 ≈ 0.0003</td></tr>
+          <tr><td>+ smoothed</td><td>3/24</td><td>2/24</td><td>3/24</td><td>3/5 · 18/13824 ≈ 0.000781</td></tr>
+          <tr><td>− smoothed</td><td>2/26</td><td>2/26</td><td>2/26</td><td>2/5 · 8/17576 ≈ 0.000182</td></tr>
+        </table></div>
+        <p>Smoothed: P(+ | doc) = 0.000781 / (0.000781 + 0.000182) ≈ <b>81.1% positive</b>. Smoothed denominators are 9 + 15 = 24 and 11 + 15 = 26.</p>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="topic" id="choose">
+      <div class="sec-head"><h2 class="st"><span class="num">10</span>Choosing an approach</h2><label class="done-box"><input type="checkbox" id="d-choose" data-sec="choose">Read</label></div>
+      <p>Most short-answer questions boil down to "which would you use here, and why?"</p>
+      <div class="tbl"><table>
+        <tr><th>Situation</th><th>Use</th><th>Because</th></tr>
+        <tr><td>Need the path, equal step costs, shallow goal</td><td>BFS</td><td>Finds the shallowest solution. Fine if memory allows.</td></tr>
+        <tr><td>Memory is tight, deep tree</td><td>DFS, or iterative deepening</td><td>Linear space. IDS adds completeness.</td></tr>
+        <tr><td>Varying costs, no heuristic</td><td>UCS</td><td>Optimal on cost.</td></tr>
+        <tr><td>Varying costs, good admissible heuristic</td><td>A*</td><td>Optimal and expands far fewer nodes.</td></tr>
+        <tr><td>Need an answer fast, optimal not required</td><td>Greedy</td><td>Heads straight for what looks closest.</td></tr>
+        <tr><td>Only the final state matters, huge space</td><td>Hill climbing, with restarts</td><td>Tiny memory and fast, but local maxima.</td></tr>
+        <tr><td>Many local maxima</td><td>Simulated annealing</td><td>Downhill moves escape the traps.</td></tr>
+        <tr><td>Good partial solutions can be combined</td><td>Genetic algorithm</td><td>Crossover joins good building blocks (schemas).</td></tr>
+        <tr><td>Two-player zero-sum game</td><td>Minimax + alpha-beta</td><td>Optimal against an optimal opponent. Pruning is free.</td></tr>
+        <tr><td>Game too big to search to the end</td><td>Heuristic minimax</td><td>Depth cutoff plus an evaluation function.</td></tr>
+        <tr><td>Infer a hidden cause from evidence</td><td>Bayes' theorem</td><td>Converts P(evidence | cause) into P(cause | evidence).</td></tr>
+        <tr><td>Label documents or records</td><td>Naive Bayes + smoothing</td><td>Simple, strong for text, no zero probabilities.</td></tr>
+      </table></div>
+      <footer>Sources: lecture slides 1–9 from Canvas, the official midterm prep doc and solutions, and Prof. Sloan's Piazza answers. Next steps: practice problems, then the practice exam, then the cheat sheet.</footer>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-sec]'));
+  var KEY = 'cs4100-guide-read';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function render() {
+    var n = 0;
+    boxes.forEach(function (b) {
+      var on = !!state[b.dataset.sec];
+      b.checked = on;
+      var link = document.querySelector('#toc a[href="#' + b.dataset.sec + '"]');
+      if (link) link.classList.toggle('done', on);
+      if (on) n++;
+    });
+    document.getElementById('progtext').textContent = n + ' of ' + boxes.length + ' read';
+    document.getElementById('progbar').style.width = (100 * n / boxes.length) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () {
+      state[b.dataset.sec] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    });
+  });
+  render();
+  if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+})();
+</script>
