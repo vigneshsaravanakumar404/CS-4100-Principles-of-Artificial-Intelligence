@@ -3,6 +3,13 @@
 Running list of what goes on the cheat sheet, collected section by section while studying.
 The final sheet gets built from this at the end.
 
+**Founding principle:** every exam-style question must be answerable from the sheet alone.
+Each topic gets what its question types need:
+- Solving questions: step-by-step procedure, stopping/tie-break rules, formula, one tiny worked example
+- Conceptual questions: ready-to-use one-liners (pros/cons, when to use, where it fails, fixes)
+- Definitions questions: exact wording of the key terms
+Requests below are must-haves; anything else needed to meet the principle gets added too.
+
 ## Agents
 - Short definitions: agent, agent function, rational agent
 - PEAS, one line per letter
