@@ -21,3 +21,8 @@ The final sheet gets built from this at the end.
 - Greedy ranks by h, A* by f, UCS by g
 - Admissible: h never overestimates the true remaining cost. That guarantees A* is optimal.
   An inadmissible h still finds a solution, just not necessarily the cheapest.
+- Concise "how to build an admissible heuristic" section, with one example:
+  relax the problem (drop a rule), then the cost of solving the relaxed problem is admissible.
+  Example: 8-puzzle, "tiles can move anywhere" gives h = number of misplaced tiles.
+  Also: max of admissible heuristics is admissible; pattern databases.
+- UCS: expand the lowest g (cost so far); goal-test when popped; optimal, no heuristic
