@@ -1,0 +1,5 @@
+# pygame-ce replaces pygame: pygame has no Windows ARM64 wheel; pygame-ce does and imports as `pygame`.
+numpy
+pygame-ce
+ipykernel
+notebook
