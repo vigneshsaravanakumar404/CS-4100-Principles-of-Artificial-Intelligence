@@ -101,6 +101,7 @@ class Engine:
         start = time.time()
         self.deadline = start + self.time_limit
         best, depth = None, 0
+        board = board.copy()  # a timeout leaves pushed moves behind, so never search the real board
         try:
             while True:
                 best = self.search_root(board, depth + 1)
