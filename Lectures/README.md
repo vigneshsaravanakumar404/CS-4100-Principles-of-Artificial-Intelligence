@@ -15,3 +15,8 @@ Lecture slides from Prof. Sloan, in the order they were covered.
 | 8 | [8_conditional.pptx](8_conditional.pptx) | Bayes' theorem, independence, Naive Bayes classification, bag-of-words text classification |
 | 9 | [9_naivebayes.pptx](9_naivebayes.pptx) | Quiz 1 logistics and scope, literature review tips, Naive Bayes review, bag-of-words, Laplace smoothing |
 | 10 | [10_languagemodeling.pptx](10_languagemodeling.pptx) | Beyond bag of words: language modeling |
+| 11 | [11_hmms.pptx](11_hmms.pptx) | Hidden Markov models, forward and Viterbi algorithms, part of speech tagging, MDPs and the Bellman equation |
+| 12 | [12_reinforcement.pptx](12_reinforcement.pptx) | POMDPs and belief states, intro to reinforcement learning, model-based and model-free Monte Carlo, Q-learning |
+| 13 | [13_introml.pptx](13_introml.pptx) | SARSA and on vs. off policy, intro to machine learning, features, evaluation metrics (accuracy, precision, recall) |
+| 14 | [14_linear.pptx](14_linear.pptx) | Baselines, human performance, linear regression, the perceptron and linear classification |
+| 15 | [15_neural.pptx](15_neural.pptx) | Limits of linear models, the XOR problem, neural networks, forward and back propagation |
