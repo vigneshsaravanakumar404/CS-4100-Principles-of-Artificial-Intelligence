@@ -159,60 +159,49 @@ def Q_learning(num_episodes=10000, gamma=0.9, epsilon=1, decay_rate=0.999):
     Returns:
     - Q_table (dict): Dictionary containing the Q-values for each state-action pair.
     """
-	Q_table = {}        # state_id -> np.array of Q-values, one per action
-	N_updates = {}      # state_id -> np.array counting updates applied to each Q(s, a)
-	state_visits = {}   # state_id -> number of times the state was encountered during training
-	episode_rewards = []  # total reward collected in each training episode
+	Q_table = {}
+	N = {}
+	state_visits = {}
+	episode_rewards = []
 
-	n_actions = env.action_space.n
-
-	def get_q(state):
-		# Add a state to the table (initialized to zeros) the first time it is encountered
-		if state not in Q_table:
-			Q_table[state] = np.zeros(n_actions)
-			N_updates[state] = np.zeros(n_actions)
-		return Q_table[state]
-
-	for episode in tqdm(range(num_episodes)):
+	for episode in range(num_episodes):
 		obs, reward, done, info = env.reset()
 		state = hash(obs)
 		total_reward = 0
 
 		while not done:
-			q_s = get_q(state)
+			if state not in Q_table:
+				Q_table[state] = np.zeros(env.action_space.n)
+				N[state] = np.zeros(env.action_space.n)
 			state_visits[state] = state_visits.get(state, 0) + 1
 
-			# Epsilon-greedy action selection over ALL actions (legality is learned, not hard-coded)
 			if np.random.random() < epsilon:
 				action = env.action_space.sample()
 			else:
-				# Greedy action, breaking ties uniformly at random
-				action = int(np.random.choice(np.flatnonzero(q_s == q_s.max())))
+				action = np.argmax(Q_table[state])
 
-			next_obs, reward, done, info = env.step(action)
-			next_state = hash(next_obs)
+			obs, reward, done, info = env.step(action)
+			next_state = hash(obs)
 			total_reward += reward
 
-			# Q-learning target. Goal/defeat are true terminal states (no future value);
-			# a step-limit truncation is not, so we still bootstrap from the next state.
-			if done and not info.get('truncated', False):
+			if next_state not in Q_table:
+				Q_table[next_state] = np.zeros(env.action_space.n)
+				N[next_state] = np.zeros(env.action_space.n)
+
+			if done:
 				target = reward
 			else:
-				target = reward + gamma * np.max(get_q(next_state))
+				target = reward + gamma * np.max(Q_table[next_state])
 
-			# Per-(s,a) learning rate: eta = 1 / (1 + number of previous updates to Q(s,a))
-			eta = 1.0 / (1.0 + N_updates[state][action])
-			q_s[action] += eta * (target - q_s[action])
-			N_updates[state][action] += 1
+			alpha = 1 / (1 + N[state][action])
+			Q_table[state][action] += alpha * (target - Q_table[state][action])
+			N[state][action] += 1
 
 			state = next_state
-			if gui_flag:
-				refresh(next_obs, reward, done, info, delay=.1)  # Update the game screen [GUI only]
 
 		episode_rewards.append(total_reward)
-		epsilon *= decay_rate  # Decay exploration rate at the end of each episode
+		epsilon *= decay_rate
 
-	# Keep training statistics available for the results write-up (does not affect the Q-table)
 	Q_learning.episode_rewards = episode_rewards
 	Q_learning.state_visits = state_visits
 
@@ -236,11 +225,8 @@ if train_flag:
 	with open('Q_table.pickle', 'wb') as handle:
 		pickle.dump(Q_table, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
-	# Save training statistics (per-episode rewards and state visit counts) for the results write-up
 	with open('training_stats.pickle', 'wb') as handle:
-		pickle.dump({'num_episodes': num_episodes, 'decay_rate': decay_rate,
-		             'episode_rewards': Q_learning.episode_rewards,
-		             'state_visits': Q_learning.state_visits}, handle, protocol=pickle.HIGHEST_PROTOCOL)
+		pickle.dump({'episode_rewards': Q_learning.episode_rewards, 'state_visits': Q_learning.state_visits}, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
 
 '''
@@ -255,10 +241,9 @@ def softmax(x, temp=1.0):
 if not train_flag:
 	
 	rewards = []
-	episode_lengths = []
-	unseen_states = set()   # states encountered during evaluation that are not in the Q-table
+	unseen_states = set()
 	total_actions = 0
-	unseen_actions = 0      # actions taken from one of those states
+	unseen_actions = 0
 
 	filename = 'Q_table.pickle'
 	input(f"\n{BOLD}Currently loading Q-table from "+filename+f"{RESET}.  \n\nPress Enter to confirm, or Ctrl+C to cancel and load a different Q-table file.\n(set num_episodes and decay_rate in Q_learning.py).")
@@ -267,12 +252,10 @@ if not train_flag:
 	for episode in tqdm(range(10000)):
 		obs, reward, done, info = env.reset()
 		total_reward = 0
-		steps = 0
 		
 		while not done:
 			state = hash(obs)
 			total_actions += 1
-			steps += 1
 			if state not in Q_table:
 				unseen_states.add(state)
 				unseen_actions += 1
@@ -289,20 +272,16 @@ if not train_flag:
 
 		#print("Total reward:", total_reward)
 		rewards.append(total_reward)
-		episode_lengths.append(steps)
 	avg_reward = sum(rewards)/len(rewards)
-	avg_length = sum(episode_lengths)/len(episode_lengths)
-	pct_unseen = 100.0 * unseen_actions / total_actions
+	avg_length = total_actions / len(rewards)
+	pct_unseen = 100 * unseen_actions / total_actions
 
-	print(f"\n{BOLD}Evaluation results over {len(rewards)} episodes{RESET}")
-	print(f"Average reward:          {avg_reward:.2f}")
-	print(f"Average episode length:  {avg_length:.2f} steps")
-	print(f"Unique states in Q-table: {len(Q_table)}")
-	print(f"Unseen states during evaluation: {len(unseen_states)}")
-	print(f"Actions taken from unseen states: {unseen_actions}/{total_actions} ({pct_unseen:.4f}%)")
+	print("Average reward:", avg_reward)
+	print("Average episode length:", avg_length)
+	print("Unique states in Q-table:", len(Q_table))
+	print("Unseen states during evaluation:", len(unseen_states))
+	print("Percent of actions from unseen states:", pct_unseen)
 
 	with open('eval_stats.pickle', 'wb') as handle:
 		pickle.dump({'avg_reward': avg_reward, 'avg_length': avg_length, 'num_states': len(Q_table),
-		             'num_unseen_states': len(unseen_states), 'unseen_actions': unseen_actions,
-		             'total_actions': total_actions, 'pct_unseen': pct_unseen,
-		             'rewards': rewards, 'episode_lengths': episode_lengths}, handle, protocol=pickle.HIGHEST_PROTOCOL)
+		             'num_unseen_states': len(unseen_states), 'pct_unseen': pct_unseen}, handle, protocol=pickle.HIGHEST_PROTOCOL)
