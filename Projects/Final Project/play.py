@@ -42,10 +42,14 @@ def play_one(args):
     return outcome, engine.history, getattr(opponent, "history", [])
 
 
-def match(engine, opponent, games=GAMES):
+def match(engine, opponent, games=GAMES, parallel=True):
     """Returns (wins, draws, losses, engine search history, opponent search history)."""
-    with Pool() as pool:
-        results = pool.map(play_one, [(engine, opponent, g) for g in range(games)])
+    jobs = [(engine, opponent, g) for g in range(games)]
+    if parallel:
+        with Pool() as pool:
+            results = pool.map(play_one, jobs)
+    else:
+        results = [play_one(job) for job in jobs]
     outcomes = [r[0] for r in results]
     engine_history = [h for r in results for h in r[1]]
     opponent_history = [h for r in results for h in r[2]]

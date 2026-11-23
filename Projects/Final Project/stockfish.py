@@ -1,6 +1,7 @@
 """Plays the engine against Stockfish at its weakest settings to estimate a rating.
 
-Stockfish is only an opponent here, never part of the engine.
+Stockfish is only an opponent here, never part of the engine. Games are played one at a time
+because Stockfish sometimes answered for the wrong position when run inside worker processes.
 UCI_Elo 1320 is the lowest rating Stockfish 16 can be limited to. Skill Level 0 is weaker
 still but has no official rating, so it is only used to compare.
 """
@@ -62,7 +63,7 @@ if __name__ == "__main__":
         "UCI_Elo 1320": ({"UCI_LimitStrength": True, "UCI_Elo": 1320}, 1320),
     }
     for name, (options, rating) in opponents.items():
-        wins, draws, losses, history, _ = match(Engine(TIME_LIMIT), StockfishAgent(options), games)
+        wins, draws, losses, history, _ = match(Engine(TIME_LIMIT), StockfishAgent(options), games, parallel=False)
         score = (wins + draws / 2) / games
         depth, _ = search_stats(history)
         line = f"Engine vs Stockfish {name}: {wins}W {draws}D {losses}L, score {score:.0%}, avg depth {depth:.1f}"
