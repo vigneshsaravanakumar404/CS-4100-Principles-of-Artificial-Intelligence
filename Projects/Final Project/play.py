@@ -31,6 +31,8 @@ def play_one(args):
     engine_white = game % 2 == 0
     opening = OPENINGS[(game // 2) % len(OPENINGS)]  # each opening is played once with each color
     result = play_game(engine, opponent, opening) if engine_white else play_game(opponent, engine, opening)
+    if hasattr(opponent, "close"):
+        opponent.close()  # shuts down outside programs such as Stockfish
     if result == ("1-0" if engine_white else "0-1"):
         outcome = "W"
     elif result in ("1-0", "0-1"):

@@ -1,1 +1,4 @@
 gen  0  best 0.380  mean 0.328  best on held-out 0.317  (166 s)
+gen  1  best 0.380  mean 0.361  best on held-out 0.317  (165 s)
+gen  2  best 0.380  mean 0.366  best on held-out 0.317  (127 s)
+gen  3  best 0.383  mean 0.373  best on held-out 0.323  (100 s)
