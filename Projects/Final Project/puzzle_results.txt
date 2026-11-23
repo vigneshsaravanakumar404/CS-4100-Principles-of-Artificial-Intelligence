@@ -1,1 +1,2 @@
 Full engine: solved 95/300 (32%) at 1.0 s per puzzle, avg depth 3.3
+No quiescence search: solved 106/300 (35%) at 1.0 s per puzzle, avg depth 3.7

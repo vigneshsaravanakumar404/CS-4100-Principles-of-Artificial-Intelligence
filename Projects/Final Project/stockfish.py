@@ -28,10 +28,17 @@ class StockfishAgent:
         self.process = None
 
     def choose_move(self, board):
-        if self.process is None:
-            self.process = chess.engine.SimpleEngine.popen_uci(STOCKFISH)
-            self.process.configure(self.options)
-        return self.process.play(board, chess.engine.Limit(time=self.time_limit)).move
+        for _ in range(3):
+            if self.process is None:
+                self.process = chess.engine.SimpleEngine.popen_uci(STOCKFISH)
+                self.process.configure(self.options)
+            try:
+                return self.process.play(board, chess.engine.Limit(time=self.time_limit)).move
+            except chess.engine.EngineError:
+                # Rarely Stockfish replies to the previous position; restart it and ask again.
+                self.process.close()
+                self.process = None
+        raise RuntimeError("Stockfish failed three times in a row")
 
     def close(self):
         if self.process is not None:
