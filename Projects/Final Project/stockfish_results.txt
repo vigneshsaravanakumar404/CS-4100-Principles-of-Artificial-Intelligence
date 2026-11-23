@@ -1,0 +1,2 @@
+Engine vs Stockfish Skill Level 0: 8W 0D 2L, score 80%, avg depth 3.4
+Engine vs Stockfish UCI_Elo 1320: 6W 0D 4L, score 60%, avg depth 3.4, estimated rating 1390
