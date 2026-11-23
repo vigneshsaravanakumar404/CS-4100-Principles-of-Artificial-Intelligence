@@ -1,0 +1,22 @@
+\documentclass[11pt,letterpaper]{article}
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\setlength{\oddsidemargin}{0in}\setlength{\textwidth}{6.5in}
+\setlength{\topmargin}{0in}\setlength{\headheight}{0in}\setlength{\headsep}{0in}
+\setlength{\textheight}{9in}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.8em}
+\pagestyle{empty}
+\begin{document}
+\noindent Vignesh Saravanakumar
+
+Code: \texttt{Projects/Final Project} in my GitHub repository (see the README there for how to run each script).
+
+\textbf{What I have completed.} Since the first report I have finished the search and the evaluation function, run the first ablation study, and built and run the genetic algorithm. All of the search improvements from my proposal are now in the engine. Moves are tried in a promising order: the best move from the previous search depth first, then captures sorted so the most valuable piece is taken with the least valuable attacker, then ``killer'' moves that caused a cutoff at the same depth earlier. When the search reaches its depth limit, quiescence search keeps following captures until the position is quiet, so the engine no longer stops in the middle of a trade. A transposition table remembers positions it has already scored, along with their best move. Each of these can be turned off with a flag, which is how I measure what each one adds. The evaluation now scores mobility, doubled, isolated, and passed pawns, pawn cover in front of the king, and the bishop pair, on top of material and piece-square tables. The king's placement and passed pawns are blended between a middlegame and an endgame score based on how much material is left, so the king hides early and walks to the center late.
+
+\textbf{Results so far.} Against the three baselines, with 0.5 seconds per move, alternating colors, and 10 different openings, the engine won all 30 games and reached an average depth of 3.1 to 3.5, compared to 2.3 for plain minimax. For the ablation study, I searched four standard test positions to depth 4. The full engine needed 86,000 positions and 4.8 seconds. Without move ordering, it needed 787,000 positions and 58 seconds and still could not finish one position within 30 seconds, so ordering is by far the most important improvement, since alpha-beta only prunes well when the best move is tried first. Without the transposition table it needed 132,000 positions, 52\% more. Turning off quiescence search makes the search four times cheaper (21,000 positions), but in games XX. In games at 0.3 seconds per move, the full engine scored XX against no ordering, XX against no transposition table, XX against no quiescence, and XX against plain alpha-beta.
+
+For the genetic algorithm I followed David et al.\ from my literature review. I built a dataset of 3,000 positions from Magnus Carlsen's games, skipping the first 10 moves since those are memorized openings, and paired each position with the move he played. A candidate set of weights is scored by how often a one-move search with quiescence picks Carlsen's move on 300 training positions. Each generation of 16 candidates keeps the 2 best, then builds the rest with tournament selection, crossover that takes each weight from one parent at random, and random mutation. XX GA RESULTS XX
+
+\textbf{Challenges.} Speed is still the main limit. The extra evaluation terms brought the engine to about 20,000 positions per second, and profiling showed the passed-pawn check was the slowest part, so I replaced it with precomputed bitmasks. Scoring a candidate in the genetic algorithm takes about 65 milliseconds per position, which is why I use 300 positions instead of thousands.
+
+\textbf{What is left.} Before the final submission I will (1) run the genetic algorithm longer with more positions and also tune the piece values, (2) play at least 100 games between the evolved and hand-picked weights, switching colors and openings, (3) play the engine against Stockfish at its weakest settings to estimate an Elo rating, (4) measure how many puzzles it solves from a standard tactics set, and (5) rerun the ablation games with more games per matchup so the results are statistically meaningful. If time allows I will add an opening book.
+\end{document}

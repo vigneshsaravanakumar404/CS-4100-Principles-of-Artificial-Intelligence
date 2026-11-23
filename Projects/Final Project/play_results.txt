@@ -1,0 +1,4 @@
+Engine vs Random: 10W 0D 0L, avg depth 3.1, 20,586 nodes/sec
+Engine vs Greedy: 10W 0D 0L, avg depth 3.5, 22,225 nodes/sec
+Engine vs Minimax: 10W 0D 0L, avg depth 3.4, 22,913 nodes/sec
+  Minimax itself: avg depth 2.3, 17,011 nodes/sec
