@@ -21,7 +21,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine \todo{baseline results}. Turning off each search improvement shows that \todo{main ablation finding}. The evolved weights match Carlsen's move in \todo{held-out GA accuracy} of 1,400 test positions the genetic algorithm never used, compared to \todo{hand-picked accuracy} for my hand-picked weights, and score \todo{match score} against them over 100 games. The engine solves 50\% of the 300 Win at Chess tactics puzzles at one second per move and 61\% at three seconds, and games against Stockfish at its weakest settings give an estimated rating of about 1576.
+\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine won all 60 games against a random player, a greedy capturing player, and plain minimax. Turning off each search improvement shows that \todo{main ablation finding}. The evolved weights match Carlsen's move in \todo{held-out GA accuracy} of 1,400 test positions the genetic algorithm never used, compared to \todo{hand-picked accuracy} for my hand-picked weights, and score \todo{match score} against them over 100 games. The engine solves 50\% of the 300 Win at Chess tactics puzzles at one second per move and 61\% at three seconds, and games against Stockfish at its weakest settings give an estimated rating of about 1576.
 \end{abstract}
 
 \section{Introduction}
@@ -106,20 +106,20 @@ the standard logistic Elo formula, with the score clipped half a game away from 
 
 \subsection{Baseline Opponents}
 
-\todo{Paragraph on results against random, greedy, and plain minimax, including depth and nodes per second.}
+The engine won all 60 games against the three simple opponents (Table~\ref{tab:baselines}). This was expected for the random and greedy opponents, which do not look ahead at all, but it also beat plain minimax 20--0 with the same time per move. With pruning and the other improvements, the engine reached an average depth of 3.1 against minimax, while minimax itself reached only 2.3, even though both searched about 20,000 positions per second. The difference comes entirely from how many of those positions the search has to visit, not from how fast it visits them.
 
 \begin{table}[ht]
 \centering
-\caption{Results against the baseline opponents at 0.5 seconds per move. \todo{fill in}}
+\caption{Results against the baseline opponents, 20 games each at 0.5 seconds per move.}
 \label{tab:baselines}
 \small
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Opponent & Wins & Draws & Losses & Avg.\ depth \\
+Opponent & W & D & L & Engine depth & Positions/s \\
 \midrule
-Random & \todo{} & \todo{} & \todo{} & \todo{} \\
-Greedy & \todo{} & \todo{} & \todo{} & \todo{} \\
-Plain minimax & \todo{} & \todo{} & \todo{} & \todo{} \\
+Random & 20 & 0 & 0 & 2.9 & 19,336 \\
+Greedy capture & 20 & 0 & 0 & 3.1 & 20,605 \\
+Plain minimax (depth 2.3) & 20 & 0 & 0 & 3.1 & 20,603 \\
 \bottomrule
 \end{tabular}
 \end{table}
