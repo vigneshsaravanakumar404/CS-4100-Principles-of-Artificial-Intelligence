@@ -5,7 +5,6 @@ because Stockfish sometimes answered for the wrong position when run inside work
 UCI_Elo 1320 is the lowest rating Stockfish 16 can be limited to. Skill Level 0 is weaker
 still but has no official rating, so it is only used to compare.
 """
-import math
 import shutil
 import sys
 
@@ -13,9 +12,9 @@ import chess
 import chess.engine
 
 from engine import Engine
-from play import match, search_stats
+from play import elo_difference, match, score_interval, search_stats
 
-GAMES = 10
+GAMES = 40  # per opponent
 TIME_LIMIT = 0.5
 STOCKFISH = shutil.which("stockfish") or "/usr/games/stockfish"
 
@@ -50,23 +49,22 @@ class StockfishAgent:
         return {"options": self.options, "time_limit": self.time_limit, "process": None}
 
 
-def elo_difference(score):
-    """Rating gap implied by a match score between 0 and 1 (the standard logistic Elo formula)."""
-    score = min(max(score, 0.5 / GAMES), 1 - 0.5 / GAMES)  # avoid infinity for 0% or 100%
-    return -400 * math.log10(1 / score - 1)
-
-
 if __name__ == "__main__":
     games = int(sys.argv[1]) if len(sys.argv) > 1 else GAMES
     opponents = {
         "Skill Level 0": ({"Skill Level": 0}, None),
         "UCI_Elo 1320": ({"UCI_LimitStrength": True, "UCI_Elo": 1320}, 1320),
+        "UCI_Elo 1500": ({"UCI_LimitStrength": True, "UCI_Elo": 1500}, 1500),
     }
+    print(f"{games} games per opponent, engine {TIME_LIMIT} s per move, Stockfish 0.1 s per move", flush=True)
     for name, (options, rating) in opponents.items():
         wins, draws, losses, history, _ = match(Engine(TIME_LIMIT), StockfishAgent(options), games, parallel=False)
         score = (wins + draws / 2) / games
         depth, _ = search_stats(history)
         line = f"Engine vs Stockfish {name}: {wins}W {draws}D {losses}L, score {score:.0%}, avg depth {depth:.1f}"
         if rating:
-            line += f", estimated rating {rating + elo_difference(score):.0f}"
+            low, high = score_interval(wins, draws, losses)
+            line += (f", estimated rating {rating + elo_difference(score, games):.0f} "
+                     f"(95% interval {rating + elo_difference(low, games):.0f} to "
+                     f"{rating + elo_difference(high, games):.0f})")
         print(line, flush=True)

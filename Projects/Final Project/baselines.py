@@ -7,6 +7,8 @@ from engine import VALUES
 
 
 class RandomAgent:
+    """Plays a uniformly random legal move. Any engine should beat this every time."""
+
     def choose_move(self, board):
         return random.choice(list(board.legal_moves))
 
@@ -21,6 +23,8 @@ class GreedyAgent:
 
 
 def captured_value(board, move):
+    """Value of the piece this move captures, or 0 for a non-capture."""
+    # En passant captures a pawn that is not on the destination square.
     if board.is_en_passant(move):
         return VALUES[chess.PAWN]
     piece = board.piece_at(move.to_square)

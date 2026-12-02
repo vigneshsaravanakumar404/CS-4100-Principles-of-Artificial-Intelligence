@@ -8,12 +8,13 @@ import time
 import chess
 
 from engine import Engine
-from play import match, search_stats
+from match import OPENINGS
+from play import match, score_interval, search_stats
 
 DEPTH = 4
 TIME_LIMIT = 0.3
 CAP = 30  # seconds per position in part 1; a version that hits this did not reach DEPTH
-GAMES = 10
+GAMES = 40
 
 # Standard test positions: the start, two busy middlegames, and an endgame.
 POSITIONS = [
@@ -27,6 +28,7 @@ VERSIONS = {
     "Full engine": {},
     "No move ordering": {"ordering": False},
     "No transposition table": {"tt": False},
+    "No checks in quiescence": {"checks": False},
     "No quiescence search": {"quiescence": False},
     "Plain alpha-beta": {"ordering": False, "tt": False, "quiescence": False},
 }
@@ -47,15 +49,18 @@ if __name__ == "__main__":
     for name, options in VERSIONS.items():
         nodes, seconds, finished = fixed_depth(options)
         print(f"  {name:24s} {nodes:>9,} positions  {seconds:6.1f} s  "
-              f"reached depth {DEPTH} in {finished}/{len(POSITIONS)}")
+              f"reached depth {DEPTH} in {finished}/{len(POSITIONS)}", flush=True)
 
     print(f"\nPart 2: full engine vs each version, {GAMES} games, {TIME_LIMIT} s per move")
     for name, options in VERSIONS.items():
         if not options:
             continue
         wins, draws, losses, history, opp_history = match(
-            Engine(TIME_LIMIT), Engine(TIME_LIMIT, **options), GAMES)
+            Engine(TIME_LIMIT), Engine(TIME_LIMIT, **options), GAMES, openings=OPENINGS)
         depth, _ = search_stats(history)
         opp_depth, _ = search_stats(opp_history)
-        print(f"  vs {name:24s} {wins}W {draws}D {losses}L  "
-              f"(full depth {depth:.1f}, theirs {opp_depth:.1f})")
+        low, high = score_interval(wins, draws, losses)
+        score = (wins + draws / 2) / GAMES
+        print(f"  vs {name:24s} {wins:2d}W {draws:2d}D {losses:2d}L  score {score:.0%} "
+              f"(95% interval {low:.0%} to {high:.0%}), full depth {depth:.1f}, theirs {opp_depth:.1f}",
+              flush=True)

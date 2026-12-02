@@ -1,4 +1,5 @@
 """Plays the engine against each baseline and prints the results."""
+import math
 from multiprocessing import Pool
 
 import chess
@@ -16,6 +17,7 @@ OPENINGS = ["", "e2e4 e7e5", "d2d4 d7d5", "e2e4 c7c5", "c2c4 e7e5",
 
 
 def play_game(white, black, opening=""):
+    """Plays one game from the given opening moves and returns the result string."""
     board = chess.Board()
     for move in opening.split():
         board.push_uci(move)
@@ -27,9 +29,9 @@ def play_game(white, black, opening=""):
 
 def play_one(args):
     """Plays game number `game` and returns the result from the engine's side plus its search stats."""
-    engine, opponent, game = args
+    engine, opponent, game, openings = args
     engine_white = game % 2 == 0
-    opening = OPENINGS[(game // 2) % len(OPENINGS)]  # each opening is played once with each color
+    opening = openings[(game // 2) % len(openings)]  # each opening is played once with each color
     result = play_game(engine, opponent, opening) if engine_white else play_game(opponent, engine, opening)
     if hasattr(opponent, "close"):
         opponent.close()  # shuts down outside programs such as Stockfish
@@ -42,10 +44,12 @@ def play_one(args):
     return outcome, engine.history, getattr(opponent, "history", [])
 
 
-def match(engine, opponent, games=GAMES, parallel=True):
+def match(engine, opponent, games=GAMES, parallel=True, openings=OPENINGS):
     """Returns (wins, draws, losses, engine search history, opponent search history)."""
-    jobs = [(engine, opponent, g) for g in range(games)]
+    jobs = [(engine, opponent, g, openings) for g in range(games)]
     if parallel:
+        # Each game runs in its own process. Both players in a game share that process, so
+        # neither side gets more CPU time than the other.
         with Pool() as pool:
             results = pool.map(play_one, jobs)
     else:
@@ -58,9 +62,26 @@ def match(engine, opponent, games=GAMES, parallel=True):
 
 
 def search_stats(history):
+    """Average depth reached and positions searched per second over all moves in a match."""
     depth = sum(h[0] for h in history) / len(history)
     nodes_per_sec = sum(h[1] for h in history) / sum(h[2] for h in history)
     return depth, nodes_per_sec
+
+
+def score_interval(wins, draws, losses):
+    """95% confidence interval for the match score, using the normal approximation."""
+    games = wins + draws + losses
+    score = (wins + draws / 2) / games
+    # Each game is worth 1, 0.5, or 0, so this is the sample variance of those values.
+    variance = (wins * (1 - score) ** 2 + draws * (0.5 - score) ** 2 + losses * score ** 2) / games
+    margin = 1.96 * math.sqrt(variance / games)
+    return max(0.0, score - margin), min(1.0, score + margin)
+
+
+def elo_difference(score, games):
+    """Rating gap implied by a match score between 0 and 1 (the standard logistic Elo formula)."""
+    score = min(max(score, 0.5 / games), 1 - 0.5 / games)  # avoid infinity for 0% or 100%
+    return -400 * math.log10(1 / score - 1)
 
 
 if __name__ == "__main__":

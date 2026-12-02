@@ -81,9 +81,13 @@ KING_END = [
     -30, -30, 0, 0, 0, 0, -30, -30,
     -50, -30, -30, -30, -30, -30, -30, -50]
 
-# Weights for the extra evaluation terms, in centipawns. These are the values the genetic
-# algorithm will tune; for now they are picked by hand.
+# Piece values and weights for the extra evaluation terms, in centipawns. These hand-picked
+# values are the starting point that the genetic algorithm (ga.py) tunes.
 WEIGHTS = {
+    "knight": 320,        # piece values (a pawn is fixed at 100 so the scale stays in centipawns)
+    "bishop": 330,
+    "rook": 500,
+    "queen": 900,
     "mobility": 4,        # per square a knight, bishop, rook, or queen attacks
     "doubled_pawn": -15,  # per extra pawn on a file
     "isolated_pawn": -12, # per pawn with no friendly pawn on a neighboring file
@@ -125,9 +129,10 @@ def side_score(board, color, weights, phase):
     pawns = board.pieces(chess.PAWN, color)
     enemy_pawns = board.pawns & board.occupied_co[not color]
     own = board.occupied_co[color]
+    piece_values = (0, 100, weights["knight"], weights["bishop"], weights["rook"], weights["queen"])
     for piece_type in (chess.PAWN, chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN):
         for square in board.pieces(piece_type, color):
-            score += VALUES[piece_type] + TABLES[piece_type][table_index(square, color)]
+            score += piece_values[piece_type] + TABLES[piece_type][table_index(square, color)]
             if piece_type != chess.PAWN:
                 score += weights["mobility"] * bin(int(board.attacks_mask(square)) & ~own).count("1")
     if len(board.pieces(chess.BISHOP, color)) >= 2:
@@ -200,17 +205,21 @@ class Engine:
     """
 
     def __init__(self, time_limit=1.0, prune=True, ordering=True, quiescence=True, tt=True,
-                 weights=WEIGHTS, max_depth=64):
+                 checks=True, weights=WEIGHTS, max_depth=64):
         self.time_limit = time_limit
         self.prune = prune
         self.ordering = ordering and prune
         self.quiescence = quiescence and prune
         self.use_tt = tt and prune
+        self.checks = checks and self.quiescence  # also follow checks in the quiescence search
         self.weights = weights
         self.max_depth = max_depth
         self.history = []  # (depth reached, nodes searched, seconds) for each move
+        self.killers = {}  # reset at the start of every search, see choose_move
 
     def choose_move(self, board):
+        """Iterative deepening: search depth 1, 2, 3, ... until time runs out, then return the
+        best move from the deepest search that finished."""
         self.nodes = 0
         self.table = {}  # position key -> (depth, score, flag, best move)
         self.killers = {}  # depth -> quiet move that caused a cutoff
@@ -228,6 +237,11 @@ class Engine:
         return best or next(iter(board.legal_moves))
 
     def order(self, board, moves, first=None, depth=None):
+        """Sorts moves so the likely best ones come first, which lets alpha-beta prune more.
+
+        Order: `first` (the best move from the previous depth or the transposition table),
+        then captures by MVV-LVA plus promotions, then the killer move, then other quiet moves.
+        """
         if not self.ordering:
             return list(moves)
         killer = self.killers.get(depth)
@@ -244,6 +258,7 @@ class Engine:
         return sorted(moves, key=key, reverse=True)
 
     def search_root(self, board, depth, previous_best):
+        """Scores every move at the root and returns the best one."""
         best_move, alpha = None, -INF
         for move in self.order(board, board.legal_moves, previous_best, depth):
             board.push(move)
@@ -254,6 +269,9 @@ class Engine:
         return best_move
 
     def negamax(self, board, depth, alpha, beta):
+        """Alpha-beta search in negamax form: the score is always from the side to move's view,
+        so a child's score is negated. alpha is the best score the side to move is already sure
+        of, beta the best the opponent is sure of; once alpha >= beta the rest can be skipped."""
         self.nodes += 1
         if self.nodes % 1000 == 0 and time.time() > self.deadline:
             raise Timeout
@@ -269,6 +287,8 @@ class Engine:
             key = board._transposition_key()
             entry = self.table.get(key)
             if entry:
+                # A stored score is only reused if it came from a search at least this deep.
+                # LOWER/UPPER entries are bounds from searches that were cut off early.
                 entry_depth, score, flag, tt_move = entry
                 if entry_depth >= depth:
                     if flag == EXACT:
@@ -298,20 +318,42 @@ class Engine:
             self.table[key] = (depth, best, flag, best_move)
         return best
 
-    def qsearch(self, board, alpha, beta):
-        """Keep following captures until the position is quiet, so trades are not cut off halfway."""
+    def qsearch(self, board, alpha, beta, ply=0):
+        """Keep following captures until the position is quiet, so trades are not cut off halfway.
+
+        With checks on, the first ply also tries moves that give check, and a side in check
+        must answer it with any legal move (it cannot "stand pat"), so short mating attacks
+        and checks that win material are not missed.
+        """
         self.nodes += 1
         if self.nodes % 1000 == 0 and time.time() > self.deadline:
             raise Timeout
+        if self.checks and board.is_check():
+            # In check: every legal reply is searched, and having none is checkmate.
+            best = -MATE
+            for move in self.order(board, board.legal_moves):
+                board.push(move)
+                score = -self.qsearch(board, -beta, -alpha, ply + 1)
+                board.pop()
+                if score > best:
+                    best = score
+                if score >= beta:
+                    return score
+                alpha = max(alpha, score)
+            return best
         stand_pat = evaluate(board, self.weights)
         if stand_pat >= beta:
             return stand_pat
         alpha = max(alpha, stand_pat)
         captures = [m for m in board.legal_moves if board.is_capture(m)]
         captures.sort(key=lambda m: capture_value(board, m), reverse=True)
+        if self.checks and ply == 0:
+            # Quiet checks only at the first ply, otherwise the search can run away.
+            captures += [m for m in board.legal_moves
+                         if not board.is_capture(m) and board.gives_check(m)]
         for move in captures:
             board.push(move)
-            score = -self.qsearch(board, -beta, -alpha)
+            score = -self.qsearch(board, -beta, -alpha, ply + 1)
             board.pop()
             if score >= beta:
                 return score

@@ -14,14 +14,22 @@ import chess
 from engine import INF, WEIGHTS, Engine
 
 POPULATION = 16
-GENERATIONS = 10
-TRAIN = 300        # positions used for fitness
-TEST = 300         # held-out positions used only for reporting
+GENERATIONS = 20
+TRAIN = 800        # positions used for fitness
+TEST = 800         # held-out positions used only for reporting
 ELITE = 2          # best candidates copied unchanged into the next generation
 TOURNAMENT = 3
 MUTATION_RATE = 0.3
-MUTATION_SIZE = 0.3  # standard deviation, as a fraction of the weight's hand-picked size
-RANGES = {name: (-3 * abs(v), 3 * abs(v)) for name, v in WEIGHTS.items()}
+WORKERS = 3        # processes; one core is left free for the Stockfish games
+PIECES = ("knight", "bishop", "rook", "queen")
+
+# Allowed range for each weight. Piece values stay within 50% of their usual values, since a
+# knight worth less than a pawn makes no sense. The other terms can change size or even sign.
+RANGES = {name: (0.5 * v, 1.5 * v) if name in PIECES else (-3 * abs(v), 3 * abs(v))
+          for name, v in WEIGHTS.items()}
+# Standard deviation of a mutation, as a fraction of the hand-picked value. Piece values are
+# large numbers, so they get smaller steps.
+MUTATION_SIZE = {name: 0.1 if name in PIECES else 0.3 for name in WEIGHTS}
 
 
 def load_positions(path="data/carlsen_positions.csv"):
@@ -41,11 +49,29 @@ def pick_move(engine, board):
     return best_move
 
 
-def fitness(args):
+def matches(args):
+    """Number of positions in this chunk where the weights pick Carlsen's move."""
     weights, positions = args
     engine = Engine(weights=weights)
     engine.nodes, engine.deadline = 0, float("inf")
-    return sum(pick_move(engine, chess.Board(fen)) == move for fen, move in positions) / len(positions)
+    return sum(pick_move(engine, chess.Board(fen)) == move for fen, move in positions)
+
+
+def fitness_all(pool, candidates, positions, cache):
+    """Fitness of every candidate. Each candidate's positions are split into chunks so all
+    workers stay busy, and candidates already scored (such as elites) are not scored again."""
+    chunk = 50
+    todo = [w for w in candidates if key(w) not in cache]
+    jobs = [(w, positions[i:i + chunk]) for w in todo for i in range(0, len(positions), chunk)]
+    counts = pool.map(matches, jobs)
+    per = len(range(0, len(positions), chunk))
+    for n, w in enumerate(todo):
+        cache[key(w)] = sum(counts[n * per:(n + 1) * per]) / len(positions)
+    return [cache[key(w)] for w in candidates]
+
+
+def key(weights):
+    return tuple(sorted(weights.items()))
 
 
 def random_weights():
@@ -66,7 +92,7 @@ def mutate(weights):
     child = dict(weights)
     for name, (lo, hi) in RANGES.items():
         if random.random() < MUTATION_RATE:
-            child[name] += random.gauss(0, MUTATION_SIZE * abs(WEIGHTS[name]))
+            child[name] += random.gauss(0, MUTATION_SIZE[name] * abs(WEIGHTS[name]))
             child[name] = min(hi, max(lo, child[name]))
     return child
 
@@ -77,27 +103,29 @@ def evolve(seed=0):
     train, test = positions[:TRAIN], positions[TRAIN:TRAIN + TEST]
     # Start from the hand-picked weights plus random candidates.
     population = [dict(WEIGHTS)] + [random_weights() for _ in range(POPULATION - 1)]
+    train_cache, test_cache = {}, {}
     log = []
-    with Pool() as pool:
-        hand_test = pool.map(fitness, [(WEIGHTS, test)])[0]
+    with Pool(WORKERS) as pool:
+        hand_test = fitness_all(pool, [WEIGHTS], test, test_cache)[0]
+        print(f"hand-picked weights on held-out: {hand_test:.3f}", flush=True)
         for gen in range(GENERATIONS):
             start = time.time()
-            scores = pool.map(fitness, [(w, train) for w in population])
+            scores = fitness_all(pool, population, train, train_cache)
             ranked = sorted(range(POPULATION), key=lambda i: scores[i], reverse=True)
             best = population[ranked[0]]
-            best_test = pool.map(fitness, [(best, test)])[0]
+            best_test = fitness_all(pool, [best], test, test_cache)[0]
             log.append({"generation": gen, "best_train": scores[ranked[0]],
                         "mean_train": sum(scores) / POPULATION, "best_test": best_test,
                         "best_weights": best})
             print(f"gen {gen:2d}  best {scores[ranked[0]]:.3f}  mean {sum(scores) / POPULATION:.3f}  "
-                  f"best on held-out {best_test:.3f}  ({time.time() - start:.0f} s)")
+                  f"best on held-out {best_test:.3f}  ({time.time() - start:.0f} s)", flush=True)
+            with open("data/ga_log.json", "w") as f:  # saved every generation in case of a crash
+                json.dump({"hand_picked_test": hand_test, "generations": log}, f, indent=1)
             population = [population[i] for i in ranked[:ELITE]] + [
                 mutate(crossover(tournament(population, scores), tournament(population, scores)))
                 for _ in range(POPULATION - ELITE)]
     print(f"hand-picked weights on held-out: {hand_test:.3f}")
     print("best weights:", {k: round(v, 1) for k, v in log[-1]["best_weights"].items()})
-    with open("data/ga_log.json", "w") as f:
-        json.dump({"hand_picked_test": hand_test, "generations": log}, f, indent=1)
 
 
 if __name__ == "__main__":
