@@ -1,1 +1,2 @@
 Solution move types: 106 capture, 75 check, 119 quiet
+Full engine: solved 141/300 (47%) at 0.5 s per puzzle, avg depth 3.0  [capture 41/106, check 38/75, quiet 62/119]
