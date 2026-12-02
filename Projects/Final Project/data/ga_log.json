@@ -1,144 +1,22 @@
 {
- "hand_picked_test": 0.35,
+ "hand_picked_test": 0.3425,
  "generations": [
   {
    "generation": 0,
-   "best_train": 0.38,
-   "mean_train": 0.32791666666666663,
-   "best_test": 0.31666666666666665,
+   "best_train": 0.36125,
+   "mean_train": 0.30234375,
+   "best_test": 0.33875,
    "best_weights": {
-    "mobility": 4.926801596505751,
-    "doubled_pawn": -20.192929081908556,
-    "isolated_pawn": 22.437267012567254,
-    "passed_pawn": 20.969157911182023,
-    "king_shield": 23.702338045600513,
-    "bishop_pair": 16.164213035608768
-   }
-  },
-  {
-   "generation": 1,
-   "best_train": 0.38,
-   "mean_train": 0.36104166666666665,
-   "best_test": 0.31666666666666665,
-   "best_weights": {
-    "mobility": 4.926801596505751,
-    "doubled_pawn": -20.192929081908556,
-    "isolated_pawn": 22.437267012567254,
-    "passed_pawn": 20.969157911182023,
-    "king_shield": 23.702338045600513,
-    "bishop_pair": 16.164213035608768
-   }
-  },
-  {
-   "generation": 2,
-   "best_train": 0.38,
-   "mean_train": 0.36645833333333333,
-   "best_test": 0.31666666666666665,
-   "best_weights": {
-    "mobility": 4.926801596505751,
-    "doubled_pawn": -20.192929081908556,
-    "isolated_pawn": 22.437267012567254,
-    "passed_pawn": 20.969157911182023,
-    "king_shield": 23.702338045600513,
-    "bishop_pair": 16.164213035608768
-   }
-  },
-  {
-   "generation": 3,
-   "best_train": 0.38333333333333336,
-   "mean_train": 0.37333333333333335,
-   "best_test": 0.3233333333333333,
-   "best_weights": {
-    "mobility": 6.033373137388114,
-    "doubled_pawn": -13.812305420556964,
-    "isolated_pawn": -1.6850193010303798,
-    "passed_pawn": 15.695474485184683,
-    "king_shield": 24.48677311172011,
-    "bishop_pair": 33.11710774477943
-   }
-  },
-  {
-   "generation": 4,
-   "best_train": 0.38666666666666666,
-   "mean_train": 0.37666666666666665,
-   "best_test": 0.32666666666666666,
-   "best_weights": {
-    "mobility": 6.033373137388114,
-    "doubled_pawn": -13.812305420556964,
-    "isolated_pawn": -1.6850193010303798,
-    "passed_pawn": 13.665112785628155,
-    "king_shield": 24.48677311172011,
-    "bishop_pair": 33.11710774477943
-   }
-  },
-  {
-   "generation": 5,
-   "best_train": 0.38666666666666666,
-   "mean_train": 0.379375,
-   "best_test": 0.32666666666666666,
-   "best_weights": {
-    "mobility": 6.033373137388114,
-    "doubled_pawn": -13.812305420556964,
-    "isolated_pawn": -1.6850193010303798,
-    "passed_pawn": 13.665112785628155,
-    "king_shield": 24.48677311172011,
-    "bishop_pair": 33.11710774477943
-   }
-  },
-  {
-   "generation": 6,
-   "best_train": 0.38666666666666666,
-   "mean_train": 0.379375,
-   "best_test": 0.32666666666666666,
-   "best_weights": {
-    "mobility": 6.033373137388114,
-    "doubled_pawn": -13.812305420556964,
-    "isolated_pawn": -1.6850193010303798,
-    "passed_pawn": 13.665112785628155,
-    "king_shield": 24.48677311172011,
-    "bishop_pair": 33.11710774477943
-   }
-  },
-  {
-   "generation": 7,
-   "best_train": 0.3933333333333333,
-   "mean_train": 0.37979166666666664,
-   "best_test": 0.34,
-   "best_weights": {
-    "mobility": 4.926801596505751,
-    "doubled_pawn": -20.192929081908556,
-    "isolated_pawn": 9.257608502605322,
-    "passed_pawn": 9.042502677618742,
-    "king_shield": 23.702338045600513,
-    "bishop_pair": 9.646393799020109
-   }
-  },
-  {
-   "generation": 8,
-   "best_train": 0.3933333333333333,
-   "mean_train": 0.38229166666666664,
-   "best_test": 0.34,
-   "best_weights": {
-    "mobility": 4.926801596505751,
-    "doubled_pawn": -20.192929081908556,
-    "isolated_pawn": 9.257608502605322,
-    "passed_pawn": 9.042502677618742,
-    "king_shield": 23.702338045600513,
-    "bishop_pair": 9.646393799020109
-   }
-  },
-  {
-   "generation": 9,
-   "best_train": 0.3933333333333333,
-   "mean_train": 0.38375,
-   "best_test": 0.34,
-   "best_weights": {
-    "mobility": 4.926801596505751,
-    "doubled_pawn": -20.192929081908556,
-    "isolated_pawn": 9.257608502605322,
-    "passed_pawn": 9.042502677618742,
-    "king_shield": 23.702338045600513,
-    "bishop_pair": 9.646393799020109
+    "knight": 259.2472221821864,
+    "bishop": 405.84447692584246,
+    "rook": 699.4191439839967,
+    "queen": 1065.5855387238971,
+    "mobility": -0.6685748291348794,
+    "doubled_pawn": -35.93689127384708,
+    "isolated_pawn": -4.739627847327576,
+    "passed_pawn": 6.653218406628099,
+    "king_shield": 24.78066319427389,
+    "bishop_pair": 83.98914619873659
    }
   }
  ]
