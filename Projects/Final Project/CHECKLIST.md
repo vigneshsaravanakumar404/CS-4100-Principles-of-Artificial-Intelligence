@@ -1,8 +1,8 @@
 # Final Project Checklist (due December 7)
 
-Last updated: 2026-12-02 23:00 UTC
+Last updated: 2026-12-02 23:15 UTC
 
-Progress: 21 / 35 done
+Progress: 23 / 36 done
 
 ## Code changes
 - [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
@@ -21,8 +21,8 @@ Progress: 21 / 35 done
 - [x] Combined rating from both rated settings: 1576
 - [ ] Genetic algorithm, 20 generations (running, about 6.5 min per generation)
 - [ ] Pick the final weights by held-out score, then test once on the 1,400 unused positions
-- [ ] Puzzles at all time limits (running on 1 core)
-- [ ] Baseline games, 20 per opponent (starts when Stockfish finishes)
+- [x] Puzzles: full engine 47% / 50% / 61% at 0.5 / 1 / 3 s; no checks 40%, no quiescence 37% at 1 s
+- [ ] Baseline games, 20 per opponent (running on 1 core)
 - [ ] 100-game match, evolved vs hand-picked (after the GA)
 - [ ] Ablation part 1 and 40-game part 2 (after the GA, needs all 4 cores)
 - [ ] Stockfish rerun with evolved weights, only if they win the match
@@ -34,6 +34,7 @@ Progress: 21 / 35 done
 - [x] Trimmed from 15 to 12 pages before results
 - [ ] Draw figures
 - [x] Results: Stockfish subsection and table
+- [x] Results: puzzles subsection, table, and figure
 - [ ] Results: all other subsections and tables
 - [x] Conclusions: limitations and future work drafted
 - [ ] Conclusions: summary of findings (needs results)

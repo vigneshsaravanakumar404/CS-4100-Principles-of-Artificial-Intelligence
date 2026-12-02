@@ -106,8 +106,9 @@ def puzzles_by_kind():
         for x, y in zip(xs, ys):
             ax.text(x, y + 1, f"{y:.0f}", ha="center", fontsize=7, color=TEXT)
     ax.set_xticks(range(len(kinds)), [f"{l} ({totals[k]})" for l, k in zip(labels, kinds)])
-    ax.set_ylabel("Puzzles solved (%)")
-    ax.legend(fontsize=8, loc="upper right")
+    ax.set_ylabel("Puzzles solved at 1 s (%)")
+    ax.set_ylim(0, 70)
+    ax.legend(fontsize=8, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.12))
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
     fig.savefig("figures/puzzles_by_kind.pdf")

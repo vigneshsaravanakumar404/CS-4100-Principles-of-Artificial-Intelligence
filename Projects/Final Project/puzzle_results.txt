@@ -3,3 +3,4 @@ Full engine: solved 141/300 (47%) at 0.5 s per puzzle, avg depth 3.0  [capture 4
 Full engine: solved 150/300 (50%) at 1.0 s per puzzle, avg depth 3.5  [capture 45/106, check 41/75, quiet 64/119]
 Full engine: solved 182/300 (61%) at 3.0 s per puzzle, avg depth 4.3  [capture 57/106, check 49/75, quiet 76/119]
 No checks in quiescence: solved 119/300 (40%) at 1.0 s per puzzle, avg depth 3.9  [capture 34/106, check 35/75, quiet 50/119]
+No quiescence search: solved 110/300 (37%) at 1.0 s per puzzle, avg depth 4.2  [capture 34/106, check 31/75, quiet 45/119]

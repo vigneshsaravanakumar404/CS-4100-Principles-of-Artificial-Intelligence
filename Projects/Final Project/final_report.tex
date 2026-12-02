@@ -21,7 +21,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine \todo{baseline results}. Turning off each search improvement shows that \todo{main ablation finding}. The evolved weights match Carlsen's move in \todo{held-out GA accuracy} of 1,400 test positions the genetic algorithm never used, compared to \todo{hand-picked accuracy} for my hand-picked weights, and score \todo{match score} against them over 100 games. The engine solves \todo{WAC result} of the 300 Win at Chess puzzles, and games against Stockfish at its weakest settings give an estimated rating of about 1576.
+\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine \todo{baseline results}. Turning off each search improvement shows that \todo{main ablation finding}. The evolved weights match Carlsen's move in \todo{held-out GA accuracy} of 1,400 test positions the genetic algorithm never used, compared to \todo{hand-picked accuracy} for my hand-picked weights, and score \todo{match score} against them over 100 games. The engine solves 50\% of the 300 Win at Chess tactics puzzles at one second per move and 61\% at three seconds, and games against Stockfish at its weakest settings give an estimated rating of about 1576.
 \end{abstract}
 
 \section{Introduction}
@@ -219,22 +219,34 @@ Held-out accuracy & \todo{} & \todo{} \\
 
 \subsection{Tactics Puzzles}
 
-\todo{Paragraph on WAC results at each time limit, with and without quiescence search, and the breakdown by type of solution move.}
+Table~\ref{tab:puzzles} shows the Win at Chess results. The full engine solved 141 puzzles (47\%) at 0.5 seconds, 150 (50\%) at 1 second, and 182 (61\%) at 3 seconds, so extra time helps steadily, mostly by reaching about one more ply of depth. At 1 second, the version without checks in the quiescence search solved 119 and the version without any quiescence search solved 110. Figure~\ref{fig:puzzles} breaks these results down by the type of solution move.
+
+This result reverses a finding from my second progress report. There, the engine without quiescence search solved more puzzles than the full engine, because it searched deeper and many puzzles begin with a quiet move or a check rather than a capture. Following checks in the quiescence search fixes this. The full engine now beats the version without quiescence by 40 puzzles, even though it searches 0.7 ply less deeply on average. Surprisingly, the improvement is not limited to puzzles whose answer is a check. The full engine also solves 11 more capture puzzles and 14 more quiet-move puzzles than the version without checks. This makes sense, since in many tactics the point of a capture or a quiet move is a check or a mate threat that comes a move or two later, just beyond the main search's depth. The version without checks solved 119 puzzles here, compared to 95 for the same search in my progress report, because this machine was faster and it reached an average depth of 3.9 instead of 3.3.
 
 \begin{table}[ht]
 \centering
-\caption{Win at Chess puzzles solved out of 300, by time limit and type of solution move. \todo{fill in}}
+\caption{Win at Chess puzzles solved out of 300, by version, time per puzzle, and type of solution move (106 captures, 75 quiet checks, 119 other quiet moves).}
 \label{tab:puzzles}
 \small
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \toprule
-Version and time & Total & Capture & Check & Quiet & Avg.\ depth \\
+Version & Time & Total & Capture & Check & Quiet & Avg.\ depth \\
 \midrule
-Full engine, $t$ s & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
-No quiescence, $t$ s & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
+Full engine & 0.5 s & 141 (47\%) & 41 & 38 & 62 & 3.0 \\
+Full engine & 1 s & 150 (50\%) & 45 & 41 & 64 & 3.5 \\
+Full engine & 3 s & 182 (61\%) & 57 & 49 & 76 & 4.3 \\
+No checks in quiescence & 1 s & 119 (40\%) & 34 & 35 & 50 & 3.9 \\
+No quiescence search & 1 s & 110 (37\%) & 34 & 31 & 45 & 4.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/puzzles_by_kind.pdf}
+\caption{Share of Win at Chess puzzles solved at 1 second per puzzle, by type of solution move.}
+\label{fig:puzzles}
+\end{figure}
 
 \subsection{Games Against Stockfish}
 
