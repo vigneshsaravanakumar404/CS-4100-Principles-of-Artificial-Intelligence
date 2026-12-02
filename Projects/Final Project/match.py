@@ -22,7 +22,7 @@ OPENINGS = [
     "e2e4 g8f6 e4e5 f6d5", "e2e4 b8c6 d2d4 d7d5", "d2d4 d7d5 c2c4 e7e6", "d2d4 d7d5 c2c4 c7c6",
     "d2d4 d7d5 c2c4 d5c4", "d2d4 d7d5 g1f3 g8f6", "d2d4 d7d5 c1f4 g8f6", "d2d4 g8f6 c2c4 e7e6",
     "d2d4 g8f6 c2c4 g7g6", "d2d4 g8f6 c2c4 c7c5", "d2d4 g8f6 g1f3 e7e6", "d2d4 g8f6 c1g5 e7e6",
-    "d2d4 f7f5 g2g3 g8f6", "d2d4 e7e6 c2c4 f8b4", "d2d4 d7d6 e2e4 g8f6", "d2d4 g8f6 c2c4 e7e5",
+    "d2d4 f7f5 g2g3 g8f6", "d2d4 e7e6 c2c4 f8b4", "d2d4 d7d5 e2e3 g8f6", "d2d4 g8f6 c2c4 e7e5",
     "c2c4 e7e5 b1c3 g8f6", "c2c4 c7c5 b1c3 b8c6", "c2c4 g8f6 b1c3 e7e6", "c2c4 e7e6 b1c3 d7d5",
     "g1f3 d7d5 g2g3 g8f6", "g1f3 g8f6 c2c4 g7g6", "g1f3 c7c5 c2c4 b8c6", "g2g3 d7d5 f1g2 g8f6",
     "b2b3 e7e5 c1b2 b8c6", "f2f4 d7d5 g1f3 g8f6", "e2e4 e7e5 g1f3 f7f5", "e2e4 b7b6 d2d4 c8b7",

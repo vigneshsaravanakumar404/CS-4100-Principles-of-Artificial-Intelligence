@@ -1,8 +1,8 @@
 # Final Project Checklist (due December 7)
 
-Last updated: 2026-12-02 22:30 UTC
+Last updated: 2026-12-02 22:40 UTC
 
-Progress: 17 / 32 done
+Progress: 18 / 33 done
 
 ## Code changes
 - [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
@@ -35,7 +35,8 @@ Progress: 17 / 32 done
 - [ ] Results section with all tables filled in
 - [x] Conclusions: limitations and future work drafted
 - [ ] Conclusions: summary of findings (needs results)
-- [ ] Independent accuracy review of the paper against the code (running)
+- [x] Independent accuracy review of the paper against the code (22 fixes applied)
+- [ ] Trim paper to about 10-12 pages once results are in (14 now with empty tables)
 - [ ] Abstract numbers, remove every TODO, final page count check (aim for about 10-12)
 
 ## Code cleanup and submission

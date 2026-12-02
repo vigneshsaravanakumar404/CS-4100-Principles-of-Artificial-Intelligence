@@ -89,9 +89,9 @@ WEIGHTS = {
     "rook": 500,
     "queen": 900,
     "mobility": 4,        # per square a knight, bishop, rook, or queen attacks
-    "doubled_pawn": -15,  # per extra pawn on a file
+    "doubled_pawn": -15,  # per file with more than one pawn
     "isolated_pawn": -12, # per pawn with no friendly pawn on a neighboring file
-    "passed_pawn": 10,    # per rank advanced, for a pawn no enemy pawn can stop
+    "passed_pawn": 10,    # per rank from its own back rank, for a pawn no enemy pawn can stop
     "king_shield": 10,    # per friendly pawn directly in front of the king (middlegame only)
     "bishop_pair": 30,
 }

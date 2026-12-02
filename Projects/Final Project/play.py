@@ -83,7 +83,7 @@ def score_interval(wins, draws, losses):
     """95% confidence interval for the match score, using the normal approximation."""
     games = wins + draws + losses
     score = (wins + draws / 2) / games
-    # Each game is worth 1, 0.5, or 0, so this is the sample variance of those values.
+    # Each game is worth 1, 0.5, or 0; this is the variance of those per-game values.
     variance = (wins * (1 - score) ** 2 + draws * (0.5 - score) ** 2 + losses * score ** 2) / games
     margin = 1.96 * math.sqrt(variance / games)
     return max(0.0, score - margin), min(1.0, score + margin)
