@@ -1,8 +1,8 @@
 # Final Project Checklist (due December 7)
 
-Last updated: 2026-12-02 22:40 UTC
+Last updated: 2026-12-02 23:00 UTC
 
-Progress: 18 / 33 done
+Progress: 21 / 35 done
 
 ## Code changes
 - [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
@@ -17,10 +17,11 @@ Progress: 18 / 33 done
 ## Experiments
 - [x] Stockfish Skill Level 0: 26W 1D 13L (66%)
 - [x] Stockfish UCI_Elo 1320: 33W 0D 6L (85%), estimated rating 1616 (95% interval 1495 to 1869), 1 game left out
-- [ ] Stockfish UCI_Elo 1500 (running)
+- [x] Stockfish UCI_Elo 1500: 22W 2D 16L (57%), estimated rating 1553 (95% interval 1448 to 1668)
+- [x] Combined rating from both rated settings: 1576
 - [ ] Genetic algorithm, 20 generations (running, about 6.5 min per generation)
 - [ ] Pick the final weights by held-out score, then test once on the 1,400 unused positions
-- [ ] Puzzles at all time limits (starts when Stockfish finishes)
+- [ ] Puzzles at all time limits (running on 1 core)
 - [ ] Baseline games, 20 per opponent (starts when Stockfish finishes)
 - [ ] 100-game match, evolved vs hand-picked (after the GA)
 - [ ] Ablation part 1 and 40-game part 2 (after the GA, needs all 4 cores)
@@ -32,7 +33,8 @@ Progress: 18 / 33 done
 - [x] Works cited
 - [x] Trimmed from 15 to 12 pages before results
 - [ ] Draw figures
-- [ ] Results section with all tables filled in
+- [x] Results: Stockfish subsection and table
+- [ ] Results: all other subsections and tables
 - [x] Conclusions: limitations and future work drafted
 - [ ] Conclusions: summary of findings (needs results)
 - [x] Independent accuracy review of the paper against the code (22 fixes applied)

@@ -51,6 +51,22 @@ class StockfishAgent:
         return {"options": self.options, "time_limit": self.time_limit, "process": None}
 
 
+def combined_rating(results):
+    """One rating estimate from matches against several rated opponents.
+
+    results is a list of (opponent rating, wins, draws, losses). Finds the rating R at which
+    the Elo formula's expected total score equals the actual total score, by bisection.
+    """
+    def surplus(rating):
+        return sum((w + d + l) / (1 + 10 ** ((opp - rating) / 400)) - (w + d / 2)
+                   for opp, w, d, l in results)
+    low, high = 0.0, 4000.0
+    for _ in range(60):
+        mid = (low + high) / 2
+        low, high = (mid, high) if surplus(mid) < 0 else (low, mid)
+    return low
+
+
 if __name__ == "__main__":
     games = int(sys.argv[1]) if len(sys.argv) > 1 else GAMES
     opponents = {
@@ -61,6 +77,7 @@ if __name__ == "__main__":
     print(f"{games} games per opponent, engine {TIME_LIMIT} s per move, Stockfish 0.1 s per move", flush=True)
     if len(sys.argv) > 2:  # optional list of opponents to play, e.g. "UCI_Elo 1320"
         opponents = {name: opponents[name] for name in sys.argv[2:]}
+    rated = []  # (opponent rating, wins, draws, losses) for the combined estimate
     for name, (options, rating) in opponents.items():
         wins, draws, losses, history, _ = match(Engine(TIME_LIMIT), StockfishAgent(options), games, parallel=False)
         played = wins + draws + losses  # games where Stockfish kept failing are left out
@@ -72,6 +89,9 @@ if __name__ == "__main__":
             line += (f", estimated rating {rating + elo_difference(score, played):.0f} "
                      f"(95% interval {rating + elo_difference(low, played):.0f} to "
                      f"{rating + elo_difference(high, played):.0f})")
+            rated.append((rating, wins, draws, losses))
         if played < games:
             line += f", {games - played} games left out"
         print(line, flush=True)
+    if len(rated) > 1:
+        print(f"Combined estimate from all rated games: {combined_rating(rated):.0f}")

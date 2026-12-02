@@ -21,7 +21,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine \todo{baseline results}. Turning off each search improvement shows that \todo{main ablation finding}. The evolved weights match Carlsen's move in \todo{held-out GA accuracy} of 1,400 test positions the genetic algorithm never used, compared to \todo{hand-picked accuracy} for my hand-picked weights, and score \todo{match score} against them over 100 games. The engine solves \todo{WAC result} of the 300 Win at Chess puzzles, and games against Stockfish at its weakest settings give an estimated rating of about \todo{Elo estimate and interval}.
+\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine \todo{baseline results}. Turning off each search improvement shows that \todo{main ablation finding}. The evolved weights match Carlsen's move in \todo{held-out GA accuracy} of 1,400 test positions the genetic algorithm never used, compared to \todo{hand-picked accuracy} for my hand-picked weights, and score \todo{match score} against them over 100 games. The engine solves \todo{WAC result} of the 300 Win at Chess puzzles, and games against Stockfish at its weakest settings give an estimated rating of about 1576.
 \end{abstract}
 
 \section{Introduction}
@@ -100,7 +100,7 @@ Fifth, to estimate a rating, I played 40 games against each of three settings of
 \begin{equation}
 \hat{R} = R - 400 \log_{10}\!\left(\frac{1}{s} - 1\right),
 \end{equation}
-the standard logistic Elo formula, with the score clipped half a game away from 0 and 1. For a 95\% interval, I use the normal approximation $s \pm 1.96\sqrt{\sigma^2 / n}$, where $\sigma^2$ is the variance of the per-game results (1, 0.5, or 0) over $n$ games, clip it to lie between 0 and 1, and convert both ends to ratings with the same formula. I use the same interval for the ablation games and the weights match.
+the standard logistic Elo formula, with the score clipped half a game away from 0 and 1. For a 95\% interval, I use the normal approximation $s \pm 1.96\sqrt{\sigma^2 / n}$, where $\sigma^2$ is the variance of the per-game results (1, 0.5, or 0) over $n$ games, clip it to lie between 0 and 1, and convert both ends to ratings with the same formula. To combine the two rated settings into one estimate, I find the rating at which the expected total score over all rated games, summed with the Elo formula, equals the actual total score. I use the same interval for the ablation games and the weights match.
 
 \section{Results}
 
@@ -238,20 +238,22 @@ No quiescence, $t$ s & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
 
 \subsection{Games Against Stockfish}
 
-\todo{Paragraph on Stockfish results and the estimated rating with its interval.}
+Table~\ref{tab:stockfish} shows the games against Stockfish. The engine scored 66\% against Skill Level 0, 85\% against Stockfish limited to 1320, and 57\% against Stockfish limited to 1500. The two rated settings give estimates of 1616 and 1553, and their 95\% intervals overlap heavily, so they agree. Combining all 79 rated games, the rating at which the Elo formula's expected total score equals the engine's actual total score is about 1576. For comparison, the engine in my second progress report, without checks in the quiescence search, won 6 of 10 games against the 1320 setting, which gave an estimate of about 1390. Interestingly, the engine did worse against Skill Level 0 than against the 1320 setting, even though Skill Level 0 is meant to be weaker. Skill Level 0 plays a mix of strong moves and deliberate random mistakes, while the strength limit seems to weaken Stockfish more evenly, so the two settings are not on the same scale. One game against the 1320 setting was left out because Stockfish repeatedly answered with White's moves when it was Black's turn, as if it had been sent the position one move earlier.
 
 \begin{table}[ht]
 \centering
-\caption{Results against Stockfish 16, 40 games per setting, with the engine at 0.5 seconds per move and Stockfish at 0.1 seconds. \todo{fill in}}
+\caption{Results against Stockfish 16 with the engine at 0.5 seconds per move and Stockfish at 0.1 seconds. Ratings are estimated with the Elo formula; Skill Level 0 has no official rating.}
 \label{tab:stockfish}
 \small
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \toprule
-Setting & W & D & L & Score & Rating (95\% interval) \\
+Setting & W & D & L & Score & Estimate & 95\% interval \\
 \midrule
-Skill Level 0 & \todo{} & \todo{} & \todo{} & \todo{} & n/a \\
-UCI\_Elo 1320 & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
-UCI\_Elo 1500 & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
+Skill Level 0 & 26 & 1 & 13 & 66\% & n/a & n/a \\
+UCI\_Elo 1320 & 33 & 0 & 6 & 85\% & 1616 & 1495 to 1869 \\
+UCI\_Elo 1500 & 22 & 2 & 16 & 57\% & 1553 & 1448 to 1668 \\
+\midrule
+Both rated settings & 55 & 2 & 22 & 71\% & 1576 & \\
 \bottomrule
 \end{tabular}
 \end{table}

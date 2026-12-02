@@ -1,5 +1,6 @@
 40 games per opponent, engine 0.5 s per move, Stockfish 0.1 s per move
 Engine vs Stockfish Skill Level 0: 26W 1D 13L, score 66%, avg depth 3.3
-40 games per opponent, engine 0.5 s per move, Stockfish 0.1 s per move
   game 36 left out: Stockfish failed three times in a row at r3k1nr/ppqb1p1N/2n1p1p1/3pP3/1b6/2NQ4/PPP2PPP/R1B1K2R b KQkq - 1 11: ["illegal uci: 'g5f7' in r3k1nr/ppqb1p1N/2n1p1p1/3pP3/1b6/2NQ4/PPP2PPP/R1B1K2R b KQkq - 1 11", "illegal uci: 'e1g1' in r3k1nr/ppqb1p1N/2n1p1p1/3pP3/1b6/2NQ4/PPP2PPP/R1B1K2R b KQkq - 1 11", "illegal uci: 'c1f4' in r3k1nr/ppqb1p1N/2n1p1p1/3pP3/1b6/2NQ4/PPP2PPP/R1B1K2R b KQkq - 1 11"]
 Engine vs Stockfish UCI_Elo 1320: 33W 0D 6L, score 85%, avg depth 3.2, estimated rating 1616 (95% interval 1495 to 1869), 1 games left out
+Engine vs Stockfish UCI_Elo 1500: 22W 2D 16L, score 57%, avg depth 3.4, estimated rating 1553 (95% interval 1448 to 1668)
+Combined estimate from all rated games: 1576
