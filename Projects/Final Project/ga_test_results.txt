@@ -1,0 +1,6 @@
+Scores on 1400 unused positions (training / held-out in brackets):
+  last generation's best:      0.334  (0.378 / 0.329)
+  best held-out (generation 2): 0.338  (0.361 / 0.339)
+  hand-picked:                 0.333  (- / 0.343)
+final weights: {'knight': 323.0, 'bishop': 424.7, 'rook': 616.4, 'queen': 1062.0, 'mobility': 5.8, 'doubled_pawn': -16.1, 'isolated_pawn': -9.7, 'passed_pawn': 10.7, 'king_shield': 30, 'bishop_pair': 10.9}
+hand-picked weights on training: 0.359 (computed afterward with ga.matches)

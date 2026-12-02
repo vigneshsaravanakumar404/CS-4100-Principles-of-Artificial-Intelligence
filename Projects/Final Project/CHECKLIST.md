@@ -1,8 +1,8 @@
 # Final Project Checklist (due December 7)
 
-Last updated: 2026-12-02 23:45 UTC
+Last updated: 2026-12-02 23:55 UTC
 
-Progress: 26 / 37 done (70%)
+Progress: 29 / 38 done (76%)
 
 ## Code changes
 - [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
@@ -20,10 +20,10 @@ Progress: 26 / 37 done (70%)
 - [x] Stockfish UCI_Elo 1500: 22W 2D 16L (57%), estimated rating 1553 (95% interval 1448 to 1668)
 - [x] Combined rating from both rated settings: 1576
 - [x] Genetic algorithm, 20 generations: best training 36.1% -> 37.8%, held-out 33.9% -> 32.9% (hand-picked 34.3%)
-- [ ] Test final, best-held-out, and hand-picked weights on the 1,400 unused positions (running)
+- [x] Unused-position test: GA final 33.4%, best held-out 33.8%, hand-picked 33.3% (no real difference)
 - [x] Puzzles: full engine 47% / 50% / 61% at 0.5 / 1 / 3 s; no checks 40%, no quiescence 37% at 1 s
 - [x] Baseline games: 60-0 against random, greedy, and plain minimax (depth 3.1 vs 2.3)
-- [ ] 100-game match, evolved vs hand-picked (after the GA)
+- [ ] 100-game match, evolved vs hand-picked (running)
 - [ ] Ablation part 1 and 40-game part 2 (after the GA, needs all 4 cores)
 - [ ] Stockfish rerun with evolved weights, only if they win the match
 
@@ -32,10 +32,11 @@ Progress: 26 / 37 done (70%)
 - [x] Methods
 - [x] Works cited
 - [x] Trimmed from 15 to 12 pages before results
-- [ ] Draw figures
+- [x] Draw figures (GA fitness, GA weights, puzzles; ablation redrawn after its run)
 - [x] Results: Stockfish subsection and table
 - [x] Results: puzzles subsection, table, and figure
 - [x] Results: baselines subsection and table
+- [x] Results: GA subsection, table, and two figures
 - [ ] Results: all other subsections and tables
 - [x] Conclusions: limitations and future work drafted
 - [ ] Conclusions: summary of findings (needs results)

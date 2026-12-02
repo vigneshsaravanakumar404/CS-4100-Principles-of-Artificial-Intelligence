@@ -177,38 +177,40 @@ Plain alpha-beta & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
 
 \subsection{Genetic Algorithm}
 
-\todo{Paragraph on fitness over generations, held-out accuracy versus hand-picked weights, and how the evolved weights differ from the hand-picked ones.}
+Figure~\ref{fig:ga} shows the genetic algorithm over 20 generations. The population improved steadily on the training positions. The mean fitness rose from 30.2\% for the random first generation to 37.1\%, and the best candidate rose from 36.1\% to 37.8\%, compared to 35.9\% for my hand-picked weights. On the held-out positions, however, the best candidate did not improve. It started at 33.9\% and ended at 32.9\%, while my hand-picked weights scored 34.3\%. The 1,400 unused positions tell the same story (Table~\ref{tab:ga}). The final weights matched Carlsen's move 33.4\% of the time, the hand-picked weights 33.3\%, and the candidate with the best held-out score, which came from the random first generation, 33.8\%. With 1,400 positions, the 95\% interval on each of these numbers is about $\pm 2.5$ points, so the three are indistinguishable. In other words, the algorithm learned to fit its 800 training positions better, but this did not carry over to new positions.
 
-% \begin{figure}[ht]
-% \centering
-% \includegraphics[width=0.8\textwidth]{figures/ga_fitness.pdf}
-% \caption{Best and mean training fitness and held-out fitness of the best candidate over 20 generations.}
-% \label{fig:ga}
-% \end{figure}
-\todo{Figure: figures/ga\_fitness.pdf}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/ga_fitness.pdf}
+\caption{Fitness over 20 generations: the best and mean training fitness, and the held-out fitness of each generation's best candidate. The dashed line is the hand-picked weights on the held-out positions.}
+\label{fig:ga}
+\end{figure}
+
+Even so, the evolved weights changed in mostly sensible ways (Table~\ref{tab:ga}). All three of the bishop, rook, and queen values increased by about 20 to 30\% relative to the pawn, which means the evolved engine is more willing to give up pawns for pieces or activity. This is similar in spirit to the finding of David et al.\ that evolved weights value pawns less than usual \cite{david2014}. The bishop became worth about 100 more than the knight, while the bishop pair bonus shrank from 30 to 11, so the evolved weights value each bishop more instead of rewarding the pair. Mobility rose by about half. The king shield weight went to 30, the top of its allowed range, which suggests Carlsen's moves reflect more concern for king safety than my evaluation captures. Unlike the first run in my progress report, the isolated pawn weight stayed a penalty. That run used only 300 training positions and turned it into a bonus, which supports the idea that a larger training set reduces overfitting.
 
 \begin{table}[ht]
 \centering
-\caption{Hand-picked and evolved weights, and how often each picks Carlsen's move. \todo{fill in}}
+\caption{Hand-picked and evolved weights, and how often each picks Carlsen's move with a one-ply search. The 95\% interval on each accuracy is about $\pm 3.3$ points for 800 positions and $\pm 2.5$ points for 1,400.}
 \label{tab:ga}
 \small
 \begin{tabular}{lrr}
 \toprule
 Term & Hand-picked & Evolved \\
 \midrule
-Knight & 320 & \todo{} \\
-Bishop & 330 & \todo{} \\
-Rook & 500 & \todo{} \\
-Queen & 900 & \todo{} \\
-Mobility & 4 & \todo{} \\
-Doubled pawn & $-15$ & \todo{} \\
-Isolated pawn & $-12$ & \todo{} \\
-Passed pawn & 10 & \todo{} \\
-King shield & 10 & \todo{} \\
-Bishop pair & 30 & \todo{} \\
+Knight & 320 & 323 \\
+Bishop & 330 & 425 \\
+Rook & 500 & 616 \\
+Queen & 900 & 1062 \\
+Mobility & 4 & 5.8 \\
+Doubled pawn & $-15$ & $-16.1$ \\
+Isolated pawn & $-12$ & $-9.7$ \\
+Passed pawn & 10 & 10.7 \\
+King shield & 10 & 30.0 \\
+Bishop pair & 30 & 10.9 \\
 \midrule
-Training accuracy & \todo{} & \todo{} \\
-Held-out accuracy & \todo{} & \todo{} \\
+Training positions (800) & 35.9\% & 37.8\% \\
+Held-out positions (800) & 34.3\% & 32.9\% \\
+Unused positions (1,400) & 33.3\% & 33.4\% \\
 \bottomrule
 \end{tabular}
 \end{table}

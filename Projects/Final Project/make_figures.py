@@ -37,8 +37,10 @@ def ga_fitness():
     ax.axhline(100 * log["hand_picked_test"], color=GRAY, lw=1.5, ls="--",
                label="Hand-picked weights, held-out positions")
     ax.set_xlabel("Generation")
-    ax.set_ylabel("Positions matching Carlsen's move (%)")
-    ax.legend(fontsize=8, loc="lower right")
+    ax.set_ylabel("Matches Carlsen's move (%)")
+    ax.set_xticks(range(0, len(gens), 2))
+    ax.legend(fontsize=8, loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.2))
+    fig.set_size_inches(6, 3.9)
     fig.tight_layout()
     fig.savefig("figures/ga_fitness.pdf")
 
@@ -50,12 +52,13 @@ def ga_weights():
     best = log.get("final_weights", log["generations"][-1]["best_weights"])
     names = list(WEIGHTS)
     ratios = [best[n] / WEIGHTS[n] for n in names]
+    labels = [n.replace("_", " ").capitalize() for n in names]
     fig, ax = plt.subplots(figsize=(6, 3.2))
-    ax.barh(names[::-1], ratios[::-1], color=BLUE, height=0.6)
+    ax.barh(labels[::-1], ratios[::-1], color=BLUE, height=0.6)
     ax.axvline(1, color=GRAY, lw=1.5, ls="--")
     ax.axvline(0, color="#bbbbbb", lw=0.8)
     for y, r in enumerate(ratios[::-1]):
-        ax.text(r + (0.05 if r >= 0 else -0.05), y, f"{r:.2f}", va="center",
+        ax.text(r + (0.05 if r >= 1 or r < 0 else 0.25) * (1 if r >= 0 else -1), y, f"{r:.2f}", va="center",
                 ha="left" if r >= 0 else "right", fontsize=8, color=TEXT)
     ax.set_xlabel("Evolved value / hand-picked value (1 = unchanged, below 0 = sign flipped)")
     ax.grid(axis="y", visible=False)
