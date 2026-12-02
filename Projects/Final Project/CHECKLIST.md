@@ -1,8 +1,8 @@
 # Final Project Checklist (due December 7)
 
-Last updated: 2026-12-02 23:35 UTC
+Last updated: 2026-12-02 23:45 UTC
 
-Progress: 25 / 37 done
+Progress: 26 / 37 done (70%)
 
 ## Code changes
 - [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
@@ -19,8 +19,8 @@ Progress: 25 / 37 done
 - [x] Stockfish UCI_Elo 1320: 33W 0D 6L (85%), estimated rating 1616 (95% interval 1495 to 1869), 1 game left out
 - [x] Stockfish UCI_Elo 1500: 22W 2D 16L (57%), estimated rating 1553 (95% interval 1448 to 1668)
 - [x] Combined rating from both rated settings: 1576
-- [ ] Genetic algorithm, 20 generations (running, about 6.5 min per generation)
-- [ ] Pick the final weights by held-out score, then test once on the 1,400 unused positions
+- [x] Genetic algorithm, 20 generations: best training 36.1% -> 37.8%, held-out 33.9% -> 32.9% (hand-picked 34.3%)
+- [ ] Test final, best-held-out, and hand-picked weights on the 1,400 unused positions (running)
 - [x] Puzzles: full engine 47% / 50% / 61% at 0.5 / 1 / 3 s; no checks 40%, no quiescence 37% at 1 s
 - [x] Baseline games: 60-0 against random, greedy, and plain minimax (depth 3.1 vs 2.3)
 - [ ] 100-game match, evolved vs hand-picked (after the GA)
