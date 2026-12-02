@@ -145,7 +145,7 @@ def side_score(board, color, weights, phase):
     for square in pawns:
         f, r = chess.square_file(square), chess.square_rank(square)
         if files[f] > 1:
-            score += weights["doubled_pawn"] / files[f]  # split so each extra pawn costs once
+            score += weights["doubled_pawn"] / files[f]  # split so each doubled file costs the penalty once
         if (f == 0 or files[f - 1] == 0) and (f == 7 or files[f + 1] == 0):
             score += weights["isolated_pawn"]
         if not PASSED_MASKS[color][square] & enemy_pawns:

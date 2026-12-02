@@ -7,7 +7,7 @@ import chess
 from baselines import GreedyAgent, RandomAgent
 from engine import Engine
 
-GAMES = 10        # games per opponent, colors alternate
+GAMES = 20        # games per opponent: each of the 10 openings once with each color
 TIME_LIMIT = 0.5  # seconds per move for the search engines
 MAX_MOVES = 150   # games longer than this count as draws
 
