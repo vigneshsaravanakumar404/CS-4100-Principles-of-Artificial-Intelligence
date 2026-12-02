@@ -1,1 +1,2 @@
 40 games per opponent, engine 0.5 s per move, Stockfish 0.1 s per move
+Engine vs Stockfish Skill Level 0: 26W 1D 13L, score 66%, avg depth 3.3
