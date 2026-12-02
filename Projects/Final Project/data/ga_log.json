@@ -72,6 +72,24 @@
     "king_shield": 28.4188484674697,
     "bishop_pair": 83.98914619873659
    }
+  },
+  {
+   "generation": 4,
+   "best_train": 0.36875,
+   "mean_train": 0.358984375,
+   "best_test": 0.33125,
+   "best_weights": {
+    "knight": 348.94375073811636,
+    "bishop": 405.84447692584246,
+    "rook": 591.708427007233,
+    "queen": 1061.9535856776313,
+    "mobility": 4.666132422040651,
+    "doubled_pawn": -35.93689127384708,
+    "isolated_pawn": -7.666022006868238,
+    "passed_pawn": 6.653218406628099,
+    "king_shield": 23.07027430668188,
+    "bishop_pair": 30
+   }
   }
  ]
 }
