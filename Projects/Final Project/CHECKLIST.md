@@ -1,0 +1,42 @@
+# Final Project Checklist (due December 7)
+
+Last updated: 2026-12-02 22:15 UTC
+
+Progress: 15 / 29 done
+
+## Code changes
+- [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
+- [x] GA also tunes knight, bishop, rook, queen values
+- [x] GA: 800 training + 800 held-out positions, 20 generations, fitness caching
+- [x] Stockfish script: 3 levels, 40 games each, 95% intervals, skips games Stockfish can't finish
+- [x] Ablation script: "no checks" version, 40 games each, 20 openings
+- [x] Puzzle script: 0.5 / 1 / 3 s, breakdown by capture / check / quiet
+- [x] `match.py`: evolved vs hand-picked, 100 games over 50 openings
+- [x] `make_figures.py`: GA fitness, GA weights, ablation nodes, puzzles by kind
+
+## Experiments
+- [x] Stockfish Skill Level 0: 26W 1D 13L (66%)
+- [x] Stockfish UCI_Elo 1320: 33W 0D 6L (85%), estimated rating 1616 (95% interval 1495 to 1869), 1 game left out
+- [ ] Stockfish UCI_Elo 1500 (running)
+- [ ] Genetic algorithm, 20 generations (running, about 6.5 min per generation)
+- [ ] Pick the final weights by held-out score, then test once on the 1,400 unused positions
+- [ ] Puzzles at all time limits (starts when Stockfish finishes)
+- [ ] Baseline games, 20 per opponent (starts when Stockfish finishes)
+- [ ] 100-game match, evolved vs hand-picked (after the GA)
+- [ ] Ablation part 1 and 40-game part 2 (after the GA, needs all 4 cores)
+- [ ] Stockfish rerun with evolved weights, only if they win the match
+
+## Paper (`final_report.tex`)
+- [x] Introduction (includes David et al. 2014)
+- [x] Methods
+- [x] Works cited
+- [x] Trimmed from 15 to 12 pages before results
+- [ ] Draw figures
+- [ ] Results section with all tables filled in
+- [ ] Conclusions (strengths, weaknesses, comparison to David et al., future work)
+- [ ] Abstract numbers, remove every TODO, final page count check (aim for about 10-12)
+
+## Code cleanup and submission
+- [x] Comments and docstrings added, README updated with citations
+- [ ] Every script runs from a clean copy (quick smoke test)
+- [ ] Build `final_submission.zip` (code, small data, results, figures, paper PDF) and check its size

@@ -1,5 +1,6 @@
 """Plays the engine against each baseline and prints the results."""
 import math
+import os
 from multiprocessing import Pool
 
 import chess
@@ -9,6 +10,8 @@ from engine import Engine
 
 GAMES = 20        # games per opponent: each of the 10 openings once with each color
 TIME_LIMIT = 0.5  # seconds per move for the search engines
+# Worker processes; all cores by default. Set the WORKERS environment variable to use fewer.
+WORKERS = int(os.environ.get("WORKERS", 0)) or None
 MAX_MOVES = 150   # games longer than this count as draws
 
 # Short opening lines so engine-vs-engine games are not all identical.
@@ -58,7 +61,7 @@ def match(engine, opponent, games=GAMES, parallel=True, openings=OPENINGS):
     if parallel:
         # Each game runs in its own process. Both players in a game share that process, so
         # neither side gets more CPU time than the other.
-        with Pool() as pool:
+        with Pool(WORKERS) as pool:
             results = pool.map(play_one, jobs)
     else:
         results = [play_one(job) for job in jobs]

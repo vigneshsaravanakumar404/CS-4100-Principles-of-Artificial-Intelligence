@@ -46,7 +46,8 @@ def ga_fitness():
 def ga_weights():
     """Each evolved weight as a multiple of its hand-picked value."""
     with open("data/ga_log.json") as f:
-        best = json.load(f)["generations"][-1]["best_weights"]
+        log = json.load(f)
+    best = log.get("final_weights", log["generations"][-1]["best_weights"])
     names = list(WEIGHTS)
     ratios = [best[n] / WEIGHTS[n] for n in names]
     fig, ax = plt.subplots(figsize=(6, 3.2))

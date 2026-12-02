@@ -5,6 +5,7 @@ also grouped by what kind of move the solution is (a capture, a quiet check, or 
 to show which kinds of tactics each version of the engine finds.
 Source: data/wac.epd (the standard WAC test suite, from Fred Reinfeld's "Win at Chess").
 """
+import os
 from multiprocessing import Pool
 
 import chess
@@ -20,6 +21,8 @@ RUNS = [
     ("No quiescence search", {"quiescence": False}, 1.0),
 ]
 KINDS = ("capture", "check", "quiet")
+# Worker processes; all cores by default. Set the WORKERS environment variable to use fewer.
+WORKERS = int(os.environ.get("WORKERS", 0)) or None
 
 
 def load_puzzles(path="data/wac.epd"):
@@ -50,7 +53,7 @@ def solve(args):
 
 def run(options, puzzles, time_limit=1.0):
     """Returns (number solved, average depth, solved count for each kind of solution move)."""
-    with Pool() as pool:
+    with Pool(WORKERS) as pool:
         results = pool.map(solve, [(fen, best, options, time_limit) for fen, best, _, _ in puzzles])
     solved = sum(r[0] for r in results)
     depth = sum(r[1] for r in results) / len(results)
