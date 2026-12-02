@@ -34,7 +34,7 @@ if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else "data/ga_log.json"
     with open(path) as f:
         log = json.load(f)
-    # The weights chosen by ga_test.py, or the last generation's best if it has not been run.
+    # The last generation's best, which ga_test.py saves as "final_weights".
     evolved = log.get("final_weights", log["generations"][-1]["best_weights"])
     games = 2 * len(OPENINGS)
     wins, draws, losses, history, opp_history = match(

@@ -12,7 +12,7 @@ A chess engine written in Python. It uses python-chess only for the rules of che
 | `ablation.py` | Turns off one search improvement at a time, then measures positions searched to a fixed depth and plays 40 games against the full engine. |
 | `make_dataset.py` | Builds `data/carlsen_positions.csv`, 3,000 positions from Magnus Carlsen's games, each paired with the move he played. |
 | `ga.py` | Genetic algorithm that tunes the piece values and evaluation weights. A candidate's fitness is how often it picks Carlsen's move. Writes `data/ga_log.json`. |
-| `ga_test.py` | Picks the final evolved weights by held-out score, then scores them and the hand-picked weights on 1,400 positions the GA never used. |
+| `ga_test.py` | Scores the GA's final weights, the best held-out candidate, and the hand-picked weights on 1,400 positions the GA never used, and saves the final weights for `match.py`. |
 | `match.py` | Plays the evolved weights against the hand-picked weights, 100 games over 50 openings. |
 | `puzzles.py` | Runs the engine on the 300 "Win At Chess" tactics puzzles in `data/wac.epd`, at several time limits and grouped by type of solution move. |
 | `stockfish.py` | Plays the engine against Stockfish at its weakest settings to estimate a rating. Stockfish is only an opponent. |

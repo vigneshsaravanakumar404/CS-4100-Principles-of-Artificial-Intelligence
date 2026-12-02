@@ -18,3 +18,6 @@ gen 15  best 0.376  mean 0.371  best on held-out 0.334  (364 s)
 gen 16  best 0.378  mean 0.372  best on held-out 0.329  (389 s)
 gen 17  best 0.378  mean 0.371  best on held-out 0.329  (347 s)
 gen 18  best 0.378  mean 0.371  best on held-out 0.329  (360 s)
+gen 19  best 0.378  mean 0.371  best on held-out 0.329  (363 s)
+hand-picked weights on held-out: 0.343
+best weights: {'knight': 323.0, 'bishop': 424.7, 'rook': 616.4, 'queen': 1062.0, 'mobility': 5.8, 'doubled_pawn': -16.1, 'isolated_pawn': -9.7, 'passed_pawn': 10.7, 'king_shield': 30, 'bishop_pair': 10.9}
