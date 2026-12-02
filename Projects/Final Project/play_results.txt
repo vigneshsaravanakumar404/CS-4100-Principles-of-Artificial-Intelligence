@@ -1,1 +1,2 @@
 Engine vs Random: 20W 0D 0L, avg depth 2.9, 19,336 nodes/sec
+Engine vs Greedy: 20W 0D 0L, avg depth 3.1, 20,605 nodes/sec
