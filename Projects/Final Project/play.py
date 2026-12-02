@@ -32,10 +32,18 @@ def play_one(args):
     engine, opponent, game, openings = args
     engine_white = game % 2 == 0
     opening = openings[(game // 2) % len(openings)]  # each opening is played once with each color
-    result = play_game(engine, opponent, opening) if engine_white else play_game(opponent, engine, opening)
+    try:
+        result = play_game(engine, opponent, opening) if engine_white else play_game(opponent, engine, opening)
+    except RuntimeError as error:
+        # An outside opponent (Stockfish) stopped answering. The game is left out of the
+        # match rather than counted, and the reason is printed so it can be checked.
+        print(f"  game {game} left out: {error}", flush=True)
+        result = None
     if hasattr(opponent, "close"):
         opponent.close()  # shuts down outside programs such as Stockfish
-    if result == ("1-0" if engine_white else "0-1"):
+    if result is None:
+        outcome = "X"
+    elif result == ("1-0" if engine_white else "0-1"):
         outcome = "W"
     elif result in ("1-0", "0-1"):
         outcome = "L"

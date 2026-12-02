@@ -28,17 +28,19 @@ class StockfishAgent:
         self.process = None
 
     def choose_move(self, board):
+        errors = []
         for _ in range(3):
             if self.process is None:
                 self.process = chess.engine.SimpleEngine.popen_uci(STOCKFISH)
                 self.process.configure(self.options)
             try:
                 return self.process.play(board, chess.engine.Limit(time=self.time_limit)).move
-            except chess.engine.EngineError:
+            except chess.engine.EngineError as error:
                 # Rarely Stockfish replies to the previous position; restart it and ask again.
+                errors.append(str(error))
                 self.process.close()
                 self.process = None
-        raise RuntimeError("Stockfish failed three times in a row")
+        raise RuntimeError(f"Stockfish failed three times in a row at {board.fen()}: {errors}")
 
     def close(self):
         if self.process is not None:
@@ -57,14 +59,19 @@ if __name__ == "__main__":
         "UCI_Elo 1500": ({"UCI_LimitStrength": True, "UCI_Elo": 1500}, 1500),
     }
     print(f"{games} games per opponent, engine {TIME_LIMIT} s per move, Stockfish 0.1 s per move", flush=True)
+    if len(sys.argv) > 2:  # optional list of opponents to play, e.g. "UCI_Elo 1320"
+        opponents = {name: opponents[name] for name in sys.argv[2:]}
     for name, (options, rating) in opponents.items():
         wins, draws, losses, history, _ = match(Engine(TIME_LIMIT), StockfishAgent(options), games, parallel=False)
-        score = (wins + draws / 2) / games
+        played = wins + draws + losses  # games where Stockfish kept failing are left out
         depth, _ = search_stats(history)
+        score = (wins + draws / 2) / played
         line = f"Engine vs Stockfish {name}: {wins}W {draws}D {losses}L, score {score:.0%}, avg depth {depth:.1f}"
         if rating:
             low, high = score_interval(wins, draws, losses)
-            line += (f", estimated rating {rating + elo_difference(score, games):.0f} "
-                     f"(95% interval {rating + elo_difference(low, games):.0f} to "
-                     f"{rating + elo_difference(high, games):.0f})")
+            line += (f", estimated rating {rating + elo_difference(score, played):.0f} "
+                     f"(95% interval {rating + elo_difference(low, played):.0f} to "
+                     f"{rating + elo_difference(high, played):.0f})")
+        if played < games:
+            line += f", {games - played} games left out"
         print(line, flush=True)
