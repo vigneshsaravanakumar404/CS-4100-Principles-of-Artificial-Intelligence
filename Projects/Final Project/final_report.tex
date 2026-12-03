@@ -11,7 +11,6 @@
 \setlength{\textfloatsep}{12pt}
 \doublespacing
 
-\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
 
 \title{Building and Tuning a Chess Engine with Alpha-Beta Search and a Genetic Algorithm}
 \author{Vignesh Saravanakumar\\CS 4100: Principles of Artificial Intelligence}
@@ -21,7 +20,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine won all 60 games against a random player, a greedy capturing player, and plain minimax. Turning off each search improvement shows that \todo{main ablation finding}. The evolved weights match Carlsen's move in \todo{held-out GA accuracy} of 1,400 test positions the genetic algorithm never used, compared to \todo{hand-picked accuracy} for my hand-picked weights, and score 47\% against them over 100 games, which is statistically a tie. The engine solves 50\% of the 300 Win at Chess tactics puzzles at one second per move and 61\% at three seconds, and games against Stockfish at its weakest settings give an estimated rating of about 1576.
+\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine won all 60 games against a random player, a greedy capturing player, and plain minimax. Turning off each search improvement shows that move ordering and quiescence search matter most, each worth a score of about 90\% or more in games. The evolved weights match Carlsen's move in 33.4\% of 1,400 positions the genetic algorithm never used, compared to 33.3\% for my hand-picked weights, and score 47\% against them over 100 games, which is statistically a tie. The engine solves 50\% of the 300 Win at Chess tactics puzzles at one second per move and 61\% at three seconds, and games against Stockfish at its weakest settings give an estimated rating of about 1576.
 \end{abstract}
 
 \section{Introduction}
@@ -147,22 +146,22 @@ Plain alpha-beta & 595,726 & 33.5 & 4 of 4 \\
 \end{tabular}
 \end{table}
 
-\todo{Paragraph on part 2: games between the full engine and each weakened version.}
+Table~\ref{tab:ablation2} shows the games between the full engine and each weakened version. The full engine scored 98\% against both plain alpha-beta and the version without quiescence search, and 89\% against the version without move ordering. These three improvements clearly matter. The version without quiescence search searched a full ply deeper than the full engine, 3.9 compared to 2.9, and still won only one game out of 40, so depth is worth little when the search misjudges trades. The version without move ordering was so slow that in about 1\% of its moves it could not even finish a depth-1 search in 0.3 seconds. The other two improvements had smaller effects that 40 games could not settle. The full engine scored 59\% against the version without checks in the quiescence search, even though that version searched 0.6 ply deeper, and 54\% against the version without the transposition table. Both intervals include 50\%. So following checks clearly helps on tactics puzzles, but its benefit in full games is smaller than its cost in depth would suggest, and the time the transposition table saves only adds about 0.3 ply.
 
 \begin{table}[ht]
 \centering
-\caption{Ablation part 2: the full engine against each weakened version, 40 games at 0.3 seconds per move. \todo{fill in}}
+\caption{Ablation part 2: the full engine against each weakened version, 40 games at 0.3 seconds per move, with average depths reached.}
 \label{tab:ablation2}
 \small
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \toprule
-Opponent & W & D & L & Full depth & Their depth \\
+Opponent & W & D & L & Score (95\% interval) & Full depth & Their depth \\
 \midrule
-No move ordering & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
-No transposition table & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
-No quiescence search & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
-No checks in quiescence & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
-Plain alpha-beta & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
+No move ordering & 32 & 7 & 1 & 89\% (81 to 96\%) & 3.1 & 2.1 \\
+No transposition table & 19 & 5 & 16 & 54\% (39 to 68\%) & 3.3 & 3.0 \\
+No checks in quiescence & 20 & 7 & 13 & 59\% (45 to 73\%) & 3.3 & 3.9 \\
+No quiescence search & 39 & 0 & 1 & 98\% (93 to 100\%) & 2.9 & 3.9 \\
+Plain alpha-beta & 38 & 2 & 0 & 98\% (94 to 100\%) & 2.9 & 2.9 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -268,7 +267,7 @@ Both rated settings & 55 & 2 & 22 & 71\% & 1576 & \\
 
 \subsection{Summary of Findings}
 
-The search was the strongest part of this project. Negamax with alpha-beta pruning and the standard improvements beat every simple opponent, including plain minimax with the same time per move, and earned an estimated rating of about 1576 against Stockfish's strength-limited settings. The ablation study showed clearly why. Move ordering is what makes alpha-beta work, cutting the search by almost a factor of ten, which is exactly what Knuth and Moore's analysis predicts \cite{knuth1975}. The transposition table saves another third of the work. The quiescence search costs a great deal of search time but pays for itself in play \todo{part 2 sentence}. The most useful single change since my progress reports was letting the quiescence search follow checks. On the same machine it raised the puzzle score at one second from 119 to 150, at the cost of about 30\% more positions per search, and the estimated rating rose from about 1390 in my progress report to about 1576, although part of that rise may come from the faster machine and the larger number of games. It also reversed my earlier finding that the engine solved more puzzles without quiescence search, which turned out to be a sign that the quiescence search was missing checks, not that it was unnecessary.
+The search was the strongest part of this project. Negamax with alpha-beta pruning and the standard improvements beat every simple opponent, including plain minimax with the same time per move, and earned an estimated rating of about 1576 against Stockfish's strength-limited settings. The ablation study showed clearly why. Move ordering is what makes alpha-beta work, cutting the search by almost a factor of ten, which is exactly what Knuth and Moore's analysis predicts \cite{knuth1975}. The transposition table saves another third of the work. The quiescence search costs a great deal of search time but pays for itself in play, winning 39 of 40 games against a version that searched a ply deeper without it. The most useful single change since my progress reports was letting the quiescence search follow checks. On the same machine it raised the puzzle score at one second from 119 to 150, at the cost of about 30\% more positions per search, and the estimated rating rose from about 1390 in my progress report to about 1576, although part of that rise may come from the faster machine and the larger number of games. It also reversed my earlier finding that the engine solved more puzzles without quiescence search, which turned out to be a sign that the quiescence search was missing checks, not that it was unnecessary.
 
 The genetic algorithm was less successful. It worked as an optimizer. The population improved steadily, the best candidate matched Carlsen's move more often on the training positions than my hand-picked weights did, and most of the weight changes made chess sense, such as valuing pieces more relative to pawns and raising the king safety bonus. But the improvement did not carry over to positions the algorithm had not seen, and the evolved weights scored 47\% against the hand-picked weights over 100 games, a statistical tie. Compared to David et al.\ \cite{david2014}, my version used a much smaller training set, fewer generations, and only ten parameters, most of which started from reasonable values, so there was less room to improve and more room to overfit. Their results suggest that the imitation approach works well with thousands of positions and that a second phase of play between candidates is needed to turn imitation into playing strength. My results support the first part of that: with 300 training positions in my progress report, the algorithm turned the isolated pawn penalty into a bonus, while with 800 positions it kept the penalty, but 800 positions were still not enough to beat weights a person had picked.
 
@@ -276,7 +275,7 @@ The genetic algorithm was less successful. It worked as an optimizer. The popula
 
 The biggest limitation is speed. Because the engine is written in Python, it searches only about 20,000 positions per second, which is hundreds of times slower than engines written in C or C++. This limits it to a depth of about three or four moves in half a second, and almost every weakness I saw in the games and puzzles comes from not seeing far enough ahead. Speed also limited the experiments. The genetic algorithm scored each candidate on 800 positions instead of the 5,000 used by David et al.\ \cite{david2014}, and ran for 20 generations instead of 200. Smaller training sets make overfitting more likely, which is what I saw when the evolved weights improved on the training positions but not on the held-out ones.
 
-A second limitation is that the fitness measure is only a stand-in for playing strength. Matching Carlsen's move with a one-ply search rewards weights that agree with a world champion's choices, but a shallow search often cannot tell why a move is good, so the best weights for imitation are not necessarily the best weights for winning games. The 100-game match was meant to test this directly. A third limitation is statistical. Even 40 games against each Stockfish setting gives a rating interval more than 300 points wide, and Stockfish's strength limit is calibrated against its own rating pool, so the rating is only a rough guide and not comparable to a human rating. One game against Stockfish at 1320 also had to be left out, because Stockfish repeatedly answered for the position one move earlier. Finally, all of the experiments ran on a four-core cloud machine at 2.3~GHz. Since every search has a fixed time limit, a faster computer would search deeper and play somewhat stronger, so the depths and ratings here are specific to that machine.
+A second limitation is that the fitness measure is only a stand-in for playing strength. Matching Carlsen's move with a one-ply search rewards weights that agree with a world champion's choices, but a shallow search often cannot tell why a move is good, so the best weights for imitation are not necessarily the best weights for winning games. The 100-game match was meant to test this directly. A third limitation is statistical. Even 40 games against each Stockfish setting gives a rating interval more than 300 points wide, and Stockfish's strength limit is calibrated against its own rating pool, so the rating is only a rough guide and not comparable to a human rating. One game against Stockfish at 1320 also had to be left out, because Stockfish repeatedly answered for the position one move earlier. I also found a bug late in the project: when even a depth-1 search ran out of time, the engine's fallback move came from a copy of the board that the interrupted search had changed. I fixed it before the final ablation games, and it occurred in only one move out of about 7,000 in the earlier weights match. Finally, all of the experiments ran on a four-core cloud machine at 2.3~GHz. Since every search has a fixed time limit, a faster computer would search deeper and play somewhat stronger, so the depths and ratings here are specific to that machine.
 
 \subsection{Future Work}
 
