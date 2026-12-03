@@ -1,8 +1,8 @@
 # Final Project Checklist (due December 7)
 
-Last updated: 2026-12-03 02:05 UTC
+Last updated: 2026-12-03 02:25 UTC
 
-Progress: 37 / 39 done (95%)
+Progress: 39 / 39 done (100%)
 
 ## Code changes
 - [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
@@ -42,11 +42,11 @@ Progress: 37 / 39 done (95%)
 - [x] Conclusions: limitations and future work drafted
 - [x] Conclusions: summary of findings
 - [x] Independent accuracy review of the paper against the code (22 fixes applied)
-- [ ] Trim paper to about 13 pages (19 now; editing agent running)
+- [x] Paper trimmed to the assignment's length: 10 pages double-spaced through Conclusions, Works Cited on page 11 (about 2,700 words)
 - [x] Abstract numbers filled, every TODO removed
 
 ## Code cleanup and submission
 - [x] Comments and docstrings added, README updated with citations
 - [x] Every script runs from a clean copy (smoke test passed, including make_dataset.py on a sample PGN)
 - [x] `make_submission.py` written
-- [ ] Build `final_submission.zip` (code, small data, results, figures, paper PDF) and check its size
+- [x] `final_submission.zip` built: 26 files, 333 KB (code, data, results, figure, paper PDF and source)

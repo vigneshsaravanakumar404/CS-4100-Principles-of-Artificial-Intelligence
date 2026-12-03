@@ -16,7 +16,7 @@ A chess engine written in Python. It uses python-chess only for the rules of che
 | `match.py` | Plays the evolved weights against the hand-picked weights, 100 games over 50 openings. |
 | `puzzles.py` | Runs the engine on the 300 "Win At Chess" tactics puzzles in `data/wac.epd`, at several time limits and grouped by type of solution move. |
 | `stockfish.py` | Plays the engine against Stockfish at its weakest settings to estimate a rating. Stockfish is only an opponent. |
-| `make_figures.py` | Draws the figures in `figures/` from the saved results. |
+| `make_figures.py` | Draws the paper's figure, `figures/ga_fitness.pdf`, from the GA log. |
 | `make_submission.py` | Builds `final_submission.zip` for Gradescope. |
 | `final_report.tex`, `final_report.pdf` | Final paper. |
 | `progress_report_1.pdf`, `progress_report_2.pdf` | Progress reports. |

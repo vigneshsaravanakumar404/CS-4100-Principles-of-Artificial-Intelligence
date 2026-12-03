@@ -20,203 +20,133 @@
 \maketitle
 
 \begin{abstract}
-\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning. The python-chess library handles the rules of the game, and all of the search and evaluation code is my own. The search uses iterative deepening, move ordering, a quiescence search that follows captures and checks, and a transposition table. Positions are scored with material, piece-square tables, mobility, pawn structure, king safety, and the bishop pair, blended between the middlegame and the endgame. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine won all 60 games against a random player, a greedy capturing player, and plain minimax. Turning off each search improvement shows that move ordering and quiescence search matter most, each worth a score of about 90\% or more in games. The evolved weights match Carlsen's move in 33.4\% of 1,400 positions the genetic algorithm never used, compared to 33.3\% for my hand-picked weights, and score 47\% against them over 100 games, which is statistically a tie. The engine solves 50\% of the 300 Win at Chess tactics puzzles at one second per move and 61\% at three seconds, and games against Stockfish at its weakest settings give an estimated rating of about 1576.
+\begin{singlespace}
+\noindent I built a chess engine in Python that chooses its moves with negamax search and alpha-beta pruning, using the python-chess library only for the rules of the game. The search uses iterative deepening, move ordering, a transposition table, and a quiescence search that follows captures and checks, and the evaluation blends middlegame and endgame scores. Following David et al.\ \cite{david2014}, I tuned the evaluation weights with a genetic algorithm whose fitness is how often a shallow search picks the move Magnus Carlsen played. The engine won all 60 games against a random player, a greedy capturing player, and plain minimax, and turning off each search improvement shows that move ordering and quiescence search matter most. The evolved weights match Carlsen's move in 33.4\% of 1,400 unused positions, compared to 33.3\% for my hand-picked weights, and score 47\% against them over 100 games, a statistical tie. The engine solves 50\% of the 300 Win at Chess puzzles at one second per puzzle, and games against Stockfish give an estimated rating of about 1576.
+\end{singlespace}
 \end{abstract}
 
 \section{Introduction}
 
-Game playing has been a test problem for artificial intelligence since the start of the field. Games have clear rules and a clear winner, but good play still requires looking ahead and judging positions that have never been seen before. Chess is the classic example. In 1950, Claude Shannon described how a computer could be programmed to play chess \cite{shannon1950}. He estimated that a typical position has about 30 legal moves (other estimates put it at about 35 \cite{russell2020}) and that the number of possible games is on the order of $10^{120}$, far too many to search completely. A chess program therefore has to look a limited number of moves ahead and then estimate how good the resulting positions are. Shannon's paper laid out both parts of this approach: a search through the tree of possible moves, and an evaluation function that scores the positions where the search stops.
+Game playing has been a test problem for artificial intelligence since the start of the field, because good play requires looking ahead. In 1950, Claude Shannon described how a computer could be programmed to play chess \cite{shannon1950}. He estimated that a typical position has about 30 legal moves (other estimates put it at about 35 \cite{russell2020}) and that the number of possible games is on the order of $10^{120}$, far too many to search completely. A chess program therefore searches a limited number of moves ahead and scores the positions where the search stops with an evaluation function.
 
-The standard search algorithm for two-player games is minimax, which assumes each player picks the move that is best for them. Plain minimax looks at every position in the tree, so its cost grows as $b^d$ for a branching factor $b$ and depth $d$. Alpha-beta pruning returns the same minimax value, and so an equally good move, but skips branches that cannot change the result because one player already has a better option elsewhere. Knuth and Moore \cite{knuth1975} showed that when the best move is always searched first, alpha-beta only needs to examine about $b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1$ leaf positions, so it can search about twice as deep as minimax in the same time, but that with the worst move order it examines the entire minimax tree. Practical engines therefore improve the move order with iterative deepening, ordering heuristics, and a transposition table that remembers positions already searched \cite{russell2020}. They also add a quiescence search, which keeps following captures so the search does not stop in the middle of a trade and misjudge the position. A related problem is the horizon effect, where delaying moves push an unavoidable loss past the search depth.
+The standard search algorithm for two-player games is minimax, whose cost grows as $b^d$ for a branching factor $b$ and depth $d$. Alpha-beta pruning returns the same value but skips branches that cannot change the result. Knuth and Moore \cite{knuth1975} showed that when the best move is always searched first, alpha-beta only needs to examine about $b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1$ leaf positions, so it can search about twice as deep in the same time, but that with the worst move order it examines the entire minimax tree. Practical engines therefore improve the move order with iterative deepening, ordering heuristics, and a transposition table \cite{russell2020}, and add a quiescence search that keeps following captures so the search does not stop in the middle of a trade. The evaluation function is usually a weighted sum of features such as material, mobility, pawn structure, and king safety, whose weights programmers usually tune by hand over years of testing.
 
-The evaluation function is the other half of the problem. Most engines score a position as a weighted sum of features such as material, piece activity, pawn structure, and king safety. Picking these weights is hard, since there are many of them, they interact, and the effect of changing one only shows up over many games. Programmers usually tune them by hand over years of testing, which makes this a natural place for learning.
+David, van den Herik, Koppel, and Netanyahu \cite{david2014} showed that a genetic algorithm can learn these weights starting from random values. Their evaluation function has 35 parameters covering material, mobility, pawn structure, and king safety. The obvious fitness measure is to play games, but the authors estimate that with 100 candidates this would take about 57 days to reach the 100th generation. Instead, they evolve the weights in two phases. In the first phase, each candidate runs a one-ply search on 5,000 positions from grandmaster games, and its fitness is how often it picks the move the grandmaster actually played. Two hundred generations take about two hours, and the best candidate matched the grandmaster's move in about 30\% of positions it had never seen. In the second phase, the best candidates from ten separate runs play games against each other for 50 generations. The final program beat the engine Crafty with a score of 60.5\% over 300 games and performed at a level comparable to commercial engines such as Fritz and HIARCS. The first phase is the most important lesson for my project: my original plan was to score candidates by playing games, which is slow even for their engine, and mine is written in Python. Matching grandmaster moves with a shallow search lets me score a candidate in about a minute instead of hours.
 
-David, van den Herik, Koppel, and Netanyahu \cite{david2014} showed that a genetic algorithm can learn the weights of a chess evaluation function, starting from random values. Their evaluation function has 35 parameters covering material, mobility, pawn structure, and king safety, including penalties for doubled and isolated pawns and bonuses for passed pawns, the bishop pair, and rooks on open files. The obvious fitness measure is to play games, but the authors estimate that with 100 candidates this would take about 57 days to reach the 100th generation. Instead, they evolve the weights in two phases. In the first phase, each candidate runs a one-ply search on 5,000 positions from grandmaster games, and its fitness is how often it picks the move the grandmaster actually played. Two hundred generations finish in about two hours, and the best candidate matched the grandmaster's move in about 30\% of positions it had never seen. In the second phase, the best candidates from ten separate runs play games against each other for 50 generations. The final program beat the well-known engine Crafty with a score of 60.5\% over 300 games and performed at a level comparable to commercial engines such as Fritz and HIARCS. The most important lesson for my project is the first phase. My original plan was to score candidates by playing games, but the authors' estimate shows that this is slow even for their engine, and mine is written in Python, which is much slower. Matching grandmaster moves with a shallow search lets me score a candidate in about a minute instead of hours.
-
-The goal of my project is to build a complete chess engine using the search methods from this course and then to measure carefully what each part adds. I wrote a negamax alpha-beta search with iterative deepening, move ordering, a quiescence search that follows both captures and checks, and a transposition table, along with an evaluation function that blends middlegame and endgame scores. I then tuned the piece values and evaluation weights with a genetic algorithm based on the first phase of David et al. To evaluate the work, I play the engine against three simple opponents, turn off each search improvement one at a time, play the evolved weights against my hand-picked weights over 100 games, test the engine on a standard set of tactics puzzles, and play it against Stockfish at its weakest settings to estimate a rating.
+My goal is to build a complete chess engine with the search methods from this course, tune its weights with the first phase of David et al., and measure what each part adds.
 
 \section{Methods}
 
 \subsection{Search}
 
-I used the python-chess library \cite{pythonchess} only for the rules of chess, such as listing legal moves and detecting checkmate. Everything that decides which move to play is my own code, in \texttt{engine.py}. The engine searches with negamax, a form of minimax in which every score is from the point of view of the side to move, so one function handles both players by negating the score returned for the opponent. The search keeps a window $(\alpha, \beta)$, and when a move scores at least $\beta$ the remaining moves are skipped, since the opponent would never allow this position. Checkmate is scored as $-(100{,}000 + d)$ for the side to move, where $d$ is the remaining depth, so faster mates score higher. With pruning turned off, the same code becomes plain depth-limited minimax: move ordering, the transposition table, and quiescence search are also turned off, and positions at the depth limit are scored directly by the evaluation function.
+I used the python-chess library \cite{pythonchess} only for the rules of chess; everything that decides which move to play is my own code. The engine searches with negamax, a form of minimax in which every score is from the point of view of the side to move, with alpha-beta pruning. Checkmate is scored as $-(100{,}000 + d)$ for the side to move, where $d$ is the remaining depth, so faster mates score higher. With pruning and the other improvements turned off, the same code becomes plain minimax.
 
-The engine uses iterative deepening, searching to depth 1, then 2, then 3, and so on until its time runs out. The search checks the clock every 1,000 positions and raises an exception at the deadline, and the engine plays the best move from the last depth that finished. Since the exception leaves moves pushed on the board, the engine always searches a copy of the game board.
+The engine uses iterative deepening, checks the clock every 1,000 positions, and plays the best move from the last depth that finished. The best move stored for the position, or at the root the best move from the previous depth, is tried first, then captures sorted by MVV-LVA (most valuable victim, least valuable attacker), then the killer move, the last quiet move that caused a cutoff at the same remaining depth. The transposition table stores the depth, score, best move, and bound type, and a stored score is reused only if it came from a search at least as deep as the current one.
 
-Moves are ordered so that alpha-beta can prune as much as possible. The best move stored for the position, or at the root the best move from the previous depth, is tried first. Captures come next, sorted by MVV-LVA (most valuable victim, least valuable attacker), and promotions get a bonus equal to the new piece's value. Among quiet moves, the killer move is tried first, which is the last quiet move that caused a cutoff at the same remaining depth. The transposition table is a dictionary keyed by the position that stores the depth searched, the score, the best move, and whether the score is exact, a lower bound (the search was cut off at $\beta$), or an upper bound (no move beat $\alpha$). A stored score is reused only if it came from a search at least as deep as the current one, but when move ordering is on, the stored best move is tried first either way. The table and the killer moves are cleared before every move.
-
-When the main search reaches depth 0, it calls a quiescence search. This first computes a ``stand pat'' score, the static evaluation, since the side to move is not forced to capture. If that score is already at least $\beta$ the search stops; otherwise it tries every capture in MVV-LVA order and continues until the position is quiet. For the final version, I also made the quiescence search follow checks. At its first ply it also tries quiet moves that give check, and a side that is in check may not stand pat but must search every legal reply, with no legal replies scored as checkmate. Quiet checks are only added at the first ply, since following them deeper can make the search explode. This change was motivated by the tactics puzzles in my second progress report, many of which start with a check.
+At depth 0, the search calls a quiescence search, which first takes the static evaluation as a ``stand pat'' score, stops if it is at least $\beta$, and otherwise tries every capture until the position is quiet. In the final version, the quiescence search also tries quiet moves that give check at its first ply only, since following them deeper can make the search explode, and a side in check may not stand pat but must search every legal reply. This change was motivated by tactics puzzles in my second progress report.
 
 \subsection{Evaluation Function}
 
-The evaluation scores a position in centipawns, where a pawn is worth 100, as White's score minus Black's, negated when Black is to move, so that it is always from the point of view of the side to move. Each side's score starts with material, using the piece values in Table~\ref{tab:weights}, plus a bonus or penalty from a piece-square table that rewards pieces for standing on good squares. I took these tables from Tomasz Michniewski's Simplified Evaluation Function \cite{michniewski}, which also has a separate king table for the endgame. Each knight, bishop, rook, and queen earns the mobility weight for every square it attacks that does not hold one of its own pieces, and a side with both bishops gets the bishop pair bonus. For pawn structure, each file with more than one pawn gets the doubled pawn penalty, and each pawn with no friendly pawn on a neighboring file gets the isolated pawn penalty. A pawn is passed if no enemy pawn stands in front of it on its own or a neighboring file. Since profiling showed this check was slow, I precompute a bitboard of the blocking squares for every square and color, so the check is a single bitwise AND. Each passed pawn earns the passed pawn weight times its distance from its own back rank (1 on its starting rank, 6 one step from promotion), and the king earns the king shield weight for each friendly pawn on the three squares directly in front of it.
-
-A king should hide behind its pawns in the middlegame but walk to the center in the endgame, and passed pawns become more dangerous as pieces come off the board. The evaluation therefore computes a game phase $p$ from 24 (all pieces on the board) down to 0 (only kings and pawns), where each knight and bishop counts 1, each rook 2, and each queen 4, capped at 24 in case of promotions. The king's score blends a middlegame score $K_{\text{mg}}$ (the middlegame king table plus the king shield bonus) with an endgame score $K_{\text{eg}}$ (the endgame king table):
+The evaluation scores a position in centipawns, where a pawn is worth 100, from the point of view of the side to move. Each side's score is material plus piece-square tables from Tomasz Michniewski's Simplified Evaluation Function \cite{michniewski}, plus the weighted terms in Table~\ref{tab:weights} (in the Results section): mobility for each square a knight, bishop, rook, or queen attacks that does not hold one of its own pieces, a penalty for each file with more than one pawn and for each pawn with no friendly pawn on a neighboring file, a passed pawn bonus times the pawn's distance from its own back rank, a king shield bonus for each friendly pawn on the three squares in front of the king, and a bishop pair bonus. A game phase $p$ runs from 24 (all pieces on the board) down to 0 (only kings and pawns), where each knight and bishop counts 1, each rook 2, and each queen 4. The king's score blends a middlegame score $K_{\text{mg}}$ (the middlegame king table plus the king shield bonus) with an endgame score $K_{\text{eg}}$ (the endgame king table):
 \begin{equation}
 K = \frac{p \cdot K_{\text{mg}} + (24 - p) \cdot K_{\text{eg}}}{24},
 \end{equation}
-and the passed pawn bonus is multiplied by $1 + (24 - p)/12$, so it is worth three times as much in a pawn ending. Table~\ref{tab:weights} lists the hand-picked weights, which are the starting point for the genetic algorithm.
-
-\begin{table}[ht]
-\centering
-\caption{Hand-picked piece values and evaluation weights in centipawns. The pawn value is fixed at 100.}
-\label{tab:weights}
-\small
-\begin{tabular}{llr}
-\toprule
-Term & How it is applied & Weight \\
-\midrule
-Knight, bishop, rook, queen & per piece & 320, 330, 500, 900 \\
-Mobility & per attacked square not holding an own piece & 4 \\
-Doubled pawn & per file with more than one pawn & $-15$ \\
-Isolated pawn & per pawn with no friendly pawn beside its file & $-12$ \\
-Passed pawn & per rank from its back rank, scaled up in the endgame & 10 \\
-King shield & per pawn in front of the king, faded out by game phase & 10 \\
-Bishop pair & for having both bishops & 30 \\
-\bottomrule
-\end{tabular}
-\end{table}
+and the passed pawn bonus is multiplied by $1 + (24 - p)/12$, so it is worth three times as much in a pawn ending.
 
 \subsection{Genetic Algorithm}
 
-I tuned the ten weights in Table~\ref{tab:weights} with a genetic algorithm based on the first phase of David et al.\ \cite{david2014}. For training data, I took Magnus Carlsen's games from PGN Mentor \cite{pgnmentor} and collected every position where Carlsen was to move, skipping the first 10 moves of each game since openings are usually memorized. I paired each position with the move Carlsen played, shuffled them with a fixed seed, and kept 3,000. The first 800 are used for training. The next 800 are a held-out set that the genetic algorithm never trains on, which shows whether the weights learned something general or just fit the training positions. The final evolved weights are the best candidate of the last generation. After the run, I score these, the hand-picked weights, and the generation-best candidate with the highest validation score once more on the remaining 1,400 positions, which the algorithm never used.
+I tuned the ten weights with a genetic algorithm based on the first phase of David et al.\ \cite{david2014}. From Magnus Carlsen's games on PGN Mentor \cite{pgnmentor}, I collected every position where Carlsen was to move, skipping the first 10 moves of each game, paired each with the move he played, shuffled them with a fixed seed, and kept 3,000. The first 800 are for training, the next 800 are a held-out set the algorithm never trains on, and the remaining 1,400 are used only after the run. The final evolved weights are the best candidate of the last generation. A candidate's fitness is the fraction of training positions where a one-ply search with its weights, followed by the quiescence search, picks Carlsen's move.
 
-A candidate's fitness is the fraction of training positions where a one-ply search with its weights picks Carlsen's move. The search tries every legal move, runs the quiescence search on the result, and picks the best score, so captures are judged after the trade finishes. Each position takes about 90 milliseconds, so positions are scored in parallel and candidates carried over unchanged are not rescored.
-
-Each generation has 16 candidates. The first generation contains my hand-picked weights and 15 random candidates drawn uniformly from an allowed range for each weight. Piece values may range from 50\% to 150\% of their hand-picked values, and the pawn stays fixed at 100 so the scale stays in centipawns. The other weights may range from $-3$ to $3$ times their hand-picked size, so they can change sign. The best 2 candidates are copied unchanged into the next generation. Each of the other 14 is made by picking two parents by tournament selection (the fittest of 3 random candidates), combining them with uniform crossover (each weight comes from one parent at random), and mutating each weight with probability 0.3 by adding Gaussian noise, clipped to the allowed range. The noise has a standard deviation of 10\% of the hand-picked value for piece values and 30\% for the other weights, since a 30\% change to a queen would be huge. The algorithm runs for 20 generations.
+Each generation has 16 candidates. The first contains my hand-picked weights and 15 random candidates drawn uniformly from an allowed range: 50\% to 150\% of the hand-picked value for piece values, with the pawn fixed at 100, and $-3$ to $3$ times the hand-picked size for the other weights. The best 2 candidates are copied unchanged into the next generation. Each of the other 14 is made by picking two parents by tournament selection (the fittest of 3 random candidates), combining them with uniform crossover, and mutating each weight with probability 0.3 by adding Gaussian noise, clipped to the allowed range, with a standard deviation of 10\% of the hand-picked value for piece values and 30\% for the other weights. The algorithm runs for 20 generations.
 
 \subsection{Evaluation Methods}
 
-I evaluated the engine in five ways. First, I played it against three simple opponents: one that plays random legal moves, one that takes the most valuable piece it can capture and otherwise plays randomly, and my own engine with pruning turned off, which is plain minimax. Both search engines get 0.5 seconds per move. The engine plays 20 games against each, starting from the initial position and nine short opening lines, each played once with each color. Games still unfinished after move 150 count as draws, and draws by repetition are not claimed early. I also record the average depth reached and the positions searched per second.
+First, I played the engine 20 games against each of three simple opponents: random legal moves, a greedy player that takes the most valuable piece it can, and plain minimax, with 0.5 seconds per move for both search engines. The games start from the initial position and nine short opening lines, each played once with each color, and games unfinished after move 150 count as draws.
 
-Second, I ran an ablation study that turns off one improvement at a time: move ordering, the transposition table, checks in the quiescence search, the whole quiescence search, and all of them at once (plain alpha-beta). In the first part, each version searches four standard test positions to depth 4 (the starting position, two busy middlegames, and an endgame), with at most 30 seconds per position, and I count every position searched, including quiescence nodes and shallower iterations. In the second part, the full engine plays 40 games against each weakened version at 0.3 seconds per move, which shows whether the savings turn into better play. These games start from the first 20 of the 50 opening lines used in the weights match described below, each played with both colors.
+Second, an ablation study turns off one improvement at a time: move ordering, the transposition table, checks in the quiescence search, the whole quiescence search, and all of them at once (plain alpha-beta). Each version searches four test positions to depth 4, with at most 30 seconds per position, and I count every position searched. The full engine then plays 40 games against each weakened version at 0.3 seconds per move, starting from 20 opening lines played with both colors.
 
-Third, I tested the engine on the 300 Win at Chess puzzles, a standard set of tactics positions from Fred Reinfeld's book \cite{reinfeld1958}. A puzzle is solved if the engine's move is one of the listed best moves. I ran the full engine at 0.5, 1, and 3 seconds per puzzle, and the versions without checks in quiescence and without quiescence at 1 second. I also grouped the puzzles by the type of the solution move: 106 are captures, 75 are quiet moves that give check, and 119 are other quiet moves.
+Third, I tested the engine on the 300 Win at Chess puzzles from Fred Reinfeld's book \cite{reinfeld1958}, counting a puzzle as solved if the engine's move is one of the listed best moves. Fourth, the evolved weights played my hand-picked weights for 100 games at 0.5 seconds per move with the same search, starting from 50 opening lines of four half-moves, each played once with each color.
 
-Fourth, I played the evolved weights against my hand-picked weights for 100 games at 0.5 seconds per move. Both sides use the full search and only the weights differ. The evolved weights are the last generation's best candidate. The games start from 50 common opening lines of four half-moves each, all reaching different positions, and each is played once with each color, This tests whether matching Carlsen's moves more often actually makes the engine play better, which the fitness measure alone cannot show.
-
-Fifth, to estimate a rating, I played 40 games against each of three settings of Stockfish 16 \cite{stockfish}, which is used only as an opponent, with my engine at 0.5 seconds per move and Stockfish at 0.1 seconds. Skill Level 0 is Stockfish's weakest mode but has no official rating. With strength limiting on, Stockfish can be set to a target rating, and I used 1320, the lowest it allows, and 1500. These games are played one at a time, since Stockfish sometimes answered for the wrong position when several games ran at once. If Stockfish failed to answer three times in a row, the game was left out, so a setting can have fewer than 40 games. A score $s$ between 0 and 1 against an opponent rated $R$ gives the rating estimate
+Fifth, I played 40 games against each of three settings of Stockfish 16 \cite{stockfish}, with my engine at 0.5 seconds per move and Stockfish at 0.1 seconds: Skill Level 0, its weakest mode, which has no official rating, and strength limiting at 1320, the lowest it allows, and 1500. If Stockfish failed to answer three times in a row, the game was left out. A score $s$ against an opponent rated $R$ gives the rating estimate
 \begin{equation}
 \hat{R} = R - 400 \log_{10}\!\left(\frac{1}{s} - 1\right),
 \end{equation}
-the standard logistic Elo formula, with the score clipped half a game away from 0 and 1. For a 95\% interval, I use the normal approximation $s \pm 1.96\sqrt{\sigma^2 / n}$, where $\sigma^2$ is the variance of the per-game results (1, 0.5, or 0) over $n$ games, clip it to lie between 0 and 1, and convert both ends to ratings with the same formula. To combine the two rated settings into one estimate, I find the rating at which the expected total score over all rated games, summed with the Elo formula, equals the actual total score. I use the same interval for the ablation games and the weights match.
+the standard logistic Elo formula, with the score clipped half a game away from 0 and 1. For a 95\% interval, I use the normal approximation $s \pm 1.96\sqrt{\sigma^2 / n}$, where $\sigma^2$ is the variance of the per-game results over $n$ games, and convert both ends with the same formula. To combine the two rated settings, I find the rating at which the expected total score over all rated games equals the actual total score. I use the same interval for the ablation games and the weights match.
 
 \section{Results}
 
-\subsection{Baseline Opponents}
+\subsection{Baselines and Ablation Study}
 
-The engine won all 60 games against the three simple opponents (Table~\ref{tab:baselines}). This was expected for the random and greedy opponents, which do not look ahead at all, but it also beat plain minimax 20--0 with the same time per move. With pruning and the other improvements, the engine reached an average depth of 3.1 against minimax, while minimax itself reached only 2.3, even though both searched about 20,000 positions per second. The difference comes entirely from how many of those positions the search has to visit, not from how fast it visits them.
+The engine won all 60 games against the simple opponents, 20--0 against each, including plain minimax. Both searched about 20,000 positions per second, but the engine reached an average depth of 3.1 against minimax while minimax reached only 2.3.
 
-\begin{table}[ht]
+Table~\ref{tab:ablation} shows the ablation study. Move ordering matters by far the most. Without it, the engine searched over a million positions and reached depth 4 on only two of the four positions, while the full engine needed 112,544 positions and 6.9 seconds, as Knuth and Moore's analysis predicts \cite{knuth1975}. The transposition table saved about a third of the work. The quiescence search is the one improvement that adds work: about 80\% of the full engine's positions are spent past the depth limit, and following checks alone added about 30\%. In games, the full engine scored 98\% against both plain alpha-beta and the version without quiescence search, and 89\% against the version without move ordering. The version without quiescence search searched a full ply deeper and still won only one game out of 40. The full engine scored 59\% against the version without checks in quiescence and 54\% against the version without the transposition table, and both intervals include 50\%, so 40 games could not settle these smaller effects.
+
+\begin{table}[htbp]
 \centering
-\caption{Results against the baseline opponents, 20 games each at 0.5 seconds per move.}
-\label{tab:baselines}
-\small
-\begin{tabular}{lccccc}
+\caption{Ablation study. Left: positions searched and seconds taken to search four test positions to depth 4, with at most 30 seconds per position. Right: the full engine against each weakened version, 40 games at 0.3 seconds per move, with the score's 95\% interval and the average depths reached by the full engine and by the weakened version.}
+\label{tab:ablation}
+\footnotesize
+\begin{tabular}{lrrcccccc}
 \toprule
-Opponent & W & D & L & Engine depth & Positions/s \\
+Version & Positions & Sec. & Depth 4 & W & D & L & Score (95\% interval) & Depths \\
 \midrule
-Random & 20 & 0 & 0 & 2.9 & 19,336 \\
-Greedy capture & 20 & 0 & 0 & 3.1 & 20,605 \\
-Plain minimax (depth 2.3) & 20 & 0 & 0 & 3.1 & 20,603 \\
+Full engine & 112,544 & 6.9 & 4 of 4 & & & & & \\
+No move ordering & 1,059,695 & 61.3 & 2 of 4 & 32 & 7 & 1 & 89\% (81 to 96\%) & 3.1 / 2.1 \\
+No transposition table & 165,681 & 9.8 & 4 of 4 & 19 & 5 & 16 & 54\% (39 to 68\%) & 3.3 / 3.0 \\
+No checks in quiescence & 86,451 & 4.3 & 4 of 4 & 20 & 7 & 13 & 59\% (45 to 73\%) & 3.3 / 3.9 \\
+No quiescence search & 21,074 & 1.1 & 4 of 4 & 39 & 0 & 1 & 98\% (93 to 100\%) & 2.9 / 3.9 \\
+Plain alpha-beta & 595,726 & 33.5 & 4 of 4 & 38 & 2 & 0 & 98\% (94 to 100\%) & 2.9 / 2.9 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Ablation Study}
+\subsection{Genetic Algorithm and Weights Match}
 
-Table~\ref{tab:ablation1} shows how many positions each version searched to reach depth 4 on the four test positions. Move ordering matters by far the most. Without it, the engine searched over a million positions and still reached depth 4 on only two of the four positions within the 30-second limit, while the full engine needed 112,544 positions and 6.9 seconds. This matches Knuth and Moore's analysis \cite{knuth1975}, which says alpha-beta saves little when good moves are not searched first. The transposition table saved about a third of the work, since without it the engine needed 165,681 positions. The quiescence search is the one improvement that adds work. Without it, the engine needed only 21,074 positions, so about 80\% of the full engine's positions are spent following captures and checks past the depth limit. Following checks in particular increased the count from 86,451 to 112,544, about 30\% more. Plain alpha-beta, with none of the improvements, searched fewer positions than the version without move ordering only because it also has no quiescence search. The next part tests whether this extra work is worth it.
+Figure~\ref{fig:ga} shows the genetic algorithm. On the training positions, the mean fitness rose from 30.2\% to 37.1\%, and the best candidate rose from 36.1\% to 37.8\%, compared to 35.9\% for my hand-picked weights. On the held-out positions, however, the best candidate started at 33.9\% and ended at 32.9\%, below the hand-picked weights at 34.3\%. On the 1,400 unused positions (Table~\ref{tab:weights}), the evolved and hand-picked weights scored 33.4\% and 33.3\%, well within the interval of about $\pm 2.5$ points. The algorithm learned to fit its training positions better, but this did not carry over to new positions.
 
-\begin{table}[ht]
+\begin{figure}[htbp]
 \centering
-\caption{Ablation part 1: positions searched and time taken to search four test positions to depth 4, with at most 30 seconds per position.}
-\label{tab:ablation1}
-\small
-\begin{tabular}{lrrc}
-\toprule
-Version & Positions & Seconds & Reached depth 4 \\
-\midrule
-Full engine & 112,544 & 6.9 & 4 of 4 \\
-No move ordering & 1,059,695 & 61.3 & 2 of 4 \\
-No transposition table & 165,681 & 9.8 & 4 of 4 \\
-No checks in quiescence & 86,451 & 4.3 & 4 of 4 \\
-No quiescence search & 21,074 & 1.1 & 4 of 4 \\
-Plain alpha-beta & 595,726 & 33.5 & 4 of 4 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Table~\ref{tab:ablation2} shows the games between the full engine and each weakened version. The full engine scored 98\% against both plain alpha-beta and the version without quiescence search, and 89\% against the version without move ordering. These three improvements clearly matter. The version without quiescence search searched a full ply deeper than the full engine, 3.9 compared to 2.9, and still won only one game out of 40, so depth is worth little when the search misjudges trades. The version without move ordering was so slow that in about 1\% of its moves it could not even finish a depth-1 search in 0.3 seconds. The other two improvements had smaller effects that 40 games could not settle. The full engine scored 59\% against the version without checks in the quiescence search, even though that version searched 0.6 ply deeper, and 54\% against the version without the transposition table. Both intervals include 50\%. So following checks clearly helps on tactics puzzles, but its benefit in full games is smaller than its cost in depth would suggest, and the time the transposition table saves only adds about 0.3 ply.
-
-\begin{table}[ht]
-\centering
-\caption{Ablation part 2: the full engine against each weakened version, 40 games at 0.3 seconds per move, with average depths reached.}
-\label{tab:ablation2}
-\small
-\begin{tabular}{lcccccc}
-\toprule
-Opponent & W & D & L & Score (95\% interval) & Full depth & Their depth \\
-\midrule
-No move ordering & 32 & 7 & 1 & 89\% (81 to 96\%) & 3.1 & 2.1 \\
-No transposition table & 19 & 5 & 16 & 54\% (39 to 68\%) & 3.3 & 3.0 \\
-No checks in quiescence & 20 & 7 & 13 & 59\% (45 to 73\%) & 3.3 & 3.9 \\
-No quiescence search & 39 & 0 & 1 & 98\% (93 to 100\%) & 2.9 & 3.9 \\
-Plain alpha-beta & 38 & 2 & 0 & 98\% (94 to 100\%) & 2.9 & 2.9 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Genetic Algorithm}
-
-Figure~\ref{fig:ga} shows the genetic algorithm over 20 generations. The population improved steadily on the training positions. The mean fitness rose from 30.2\% for the random first generation to 37.1\%, and the best candidate rose from 36.1\% to 37.8\%, compared to 35.9\% for my hand-picked weights. On the held-out positions, however, the best candidate did not improve. It started at 33.9\% and ended at 32.9\%, while my hand-picked weights scored 34.3\%. The 1,400 unused positions tell the same story (Table~\ref{tab:ga}). The final weights matched Carlsen's move 33.4\% of the time, the hand-picked weights 33.3\%, and the candidate with the best held-out score, which came from the random first generation, 33.8\%. With 1,400 positions, the 95\% interval on each of these numbers is about $\pm 2.5$ points, so the three are indistinguishable. In other words, the algorithm learned to fit its 800 training positions better, but this did not carry over to new positions.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.8\textwidth]{figures/ga_fitness.pdf}
+\includegraphics[width=0.6\textwidth]{figures/ga_fitness.pdf}
 \caption{Fitness over 20 generations: the best and mean training fitness, and the held-out fitness of each generation's best candidate. The dashed line is the hand-picked weights on the held-out positions.}
 \label{fig:ga}
 \end{figure}
 
-Even so, the evolved weights changed in mostly sensible ways (Table~\ref{tab:ga}). All three of the bishop, rook, and queen values increased by about 20 to 30\% relative to the pawn, which means the evolved engine is more willing to give up pawns for pieces or activity. This is similar in spirit to the finding of David et al.\ that evolved weights value pawns less than usual \cite{david2014}. The bishop became worth about 100 more than the knight, while the bishop pair bonus shrank from 30 to 11, so the evolved weights value each bishop more instead of rewarding the pair. Mobility rose by about half. The king shield weight went to 30, the top of its allowed range, which suggests Carlsen's moves reflect more concern for king safety than my evaluation captures. Unlike the first run in my progress report, the isolated pawn weight stayed a penalty. That run used only 300 training positions and turned it into a bonus, which supports the idea that a larger training set reduces overfitting.
+The evolved weights still changed in mostly sensible ways. The bishop, rook, and queen values increased by about 20 to 30\% relative to the pawn, similar in spirit to the finding of David et al.\ that evolved weights value pawns less than usual \cite{david2014}, and the king shield weight went to 30, the top of its allowed range.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
-\caption{Hand-picked and evolved weights, and how often each picks Carlsen's move with a one-ply search. The 95\% interval on each accuracy is about $\pm 3.3$ points for 800 positions and $\pm 2.5$ points for 1,400.}
-\label{tab:ga}
+\caption{Hand-picked and evolved piece values and evaluation weights in centipawns (the pawn is fixed at 100), and how often each set picks Carlsen's move with a one-ply search. The 95\% interval on each accuracy is about $\pm 3.3$ points for 800 positions and $\pm 2.5$ points for 1,400.}
+\label{tab:weights}
 \small
-\begin{tabular}{lrr}
+\begin{tabular}{llrr}
 \toprule
-Term & Hand-picked & Evolved \\
+Term & How applied & Hand-picked & Evolved \\
 \midrule
-Knight & 320 & 323 \\
-Bishop & 330 & 425 \\
-Rook & 500 & 616 \\
-Queen & 900 & 1062 \\
-Mobility & 4 & 5.8 \\
-Doubled pawn & $-15$ & $-16.1$ \\
-Isolated pawn & $-12$ & $-9.7$ \\
-Passed pawn & 10 & 10.7 \\
-King shield & 10 & 30.0 \\
-Bishop pair & 30 & 10.9 \\
+Knight & per piece & 320 & 323 \\
+Bishop & per piece & 330 & 425 \\
+Rook & per piece & 500 & 616 \\
+Queen & per piece & 900 & 1062 \\
+Mobility & per attacked square & 4 & 5.8 \\
+Doubled pawn & per file with 2+ pawns & $-15$ & $-16.1$ \\
+Isolated pawn & per pawn & $-12$ & $-9.7$ \\
+Passed pawn & per rank from back rank, by phase & 10 & 10.7 \\
+King shield & per pawn in front, by phase & 10 & 30.0 \\
+Bishop pair & for both bishops & 30 & 10.9 \\
 \midrule
-Training positions (800) & 35.9\% & 37.8\% \\
-Held-out positions (800) & 34.3\% & 32.9\% \\
-Unused positions (1,400) & 33.3\% & 33.4\% \\
+\multicolumn{2}{l}{Accuracy, training positions (800)} & 35.9\% & 37.8\% \\
+\multicolumn{2}{l}{Accuracy, held-out positions (800)} & 34.3\% & 32.9\% \\
+\multicolumn{2}{l}{Accuracy, unused positions (1,400)} & 33.3\% & 33.4\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Evolved Versus Hand-Picked Weights}
+In the 100-game match, the evolved weights won 39, drew 16, and lost 45 against the hand-picked weights, a score of 47.0\% with an interval of 38.0\% to 56.0\%, or an Elo difference of $-21$ ($-85$ to $+42$). The match cannot tell the two sets of weights apart, so I kept the hand-picked weights as the default, and the Stockfish games use them.
 
-In the 100-game match at 0.5 seconds per move, the evolved weights won 39 games, drew 16, and lost 45 against the hand-picked weights, a score of 47.0\%. The 95\% interval on this score is 38.0\% to 56.0\%, which corresponds to an Elo difference of $-21$ with an interval of $-85$ to $+42$. The interval includes zero, so the match cannot tell the two sets of weights apart, and the best estimate is that the evolved weights are slightly weaker. This agrees with the accuracy results above. Matching Carlsen's moves more often on the training positions did not make the engine match his moves more often on new positions, and it did not make the engine play better. Because the evolved weights did not win, I kept the hand-picked weights as the engine's default, and the Stockfish rating below is for the hand-picked version.
+\subsection{Tactics Puzzles and Stockfish}
 
-\subsection{Tactics Puzzles}
+Table~\ref{tab:puzzles} shows the Win at Chess results. The full engine solved 47\% of the puzzles at 0.5 seconds, 50\% at 1 second, and 61\% at 3 seconds. This reverses a finding from my second progress report, where the engine without quiescence search solved more puzzles than the full engine, because it searched deeper and many puzzles begin with a quiet move or a check. With checks in the quiescence search, the full engine now beats the version without quiescence by 40 puzzles, even though it searches 0.7 ply less deeply. The gain is not limited to puzzles whose answer is a check: the full engine also solves 11 more capture puzzles and 14 more quiet-move puzzles than the version without checks.
 
-Table~\ref{tab:puzzles} shows the Win at Chess results. The full engine solved 141 puzzles (47\%) at 0.5 seconds, 150 (50\%) at 1 second, and 182 (61\%) at 3 seconds, so extra time helps steadily, mostly by reaching about one more ply of depth. At 1 second, the version without checks in the quiescence search solved 119 and the version without any quiescence search solved 110. Figure~\ref{fig:puzzles} breaks these results down by the type of solution move.
-
-This result reverses a finding from my second progress report. There, the engine without quiescence search solved more puzzles than the full engine, because it searched deeper and many puzzles begin with a quiet move or a check rather than a capture. Following checks in the quiescence search fixes this. The full engine now beats the version without quiescence by 40 puzzles, even though it searches 0.7 ply less deeply on average. Surprisingly, the improvement is not limited to puzzles whose answer is a check. The full engine also solves 11 more capture puzzles and 14 more quiet-move puzzles than the version without checks. This makes sense, since in many tactics the point of a capture or a quiet move is a check or a mate threat that comes a move or two later, just beyond the main search's depth. The version without checks solved 119 puzzles here, compared to 95 for the same search in my progress report, because this machine was faster and it reached an average depth of 3.9 instead of 3.3.
-
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Win at Chess puzzles solved out of 300, by version, time per puzzle, and type of solution move (106 captures, 75 quiet checks, 119 other quiet moves).}
 \label{tab:puzzles}
@@ -234,18 +164,9 @@ No quiescence search & 1 s & 110 (37\%) & 34 & 31 & 45 & 4.2 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.75\textwidth]{figures/puzzles_by_kind.pdf}
-\caption{Share of Win at Chess puzzles solved at 1 second per puzzle, by type of solution move.}
-\label{fig:puzzles}
-\end{figure}
+Table~\ref{tab:stockfish} shows the games against Stockfish. The two rated settings give estimates of 1616 and 1553 with heavily overlapping intervals, and all 79 rated games combined give about 1576. The engine in my second progress report, without checks in the quiescence search, won 6 of 10 games against the 1320 setting, an estimate of about 1390. The engine did worse against Skill Level 0 than against the 1320 setting, so the two settings are not on the same scale.
 
-\subsection{Games Against Stockfish}
-
-Table~\ref{tab:stockfish} shows the games against Stockfish. The engine scored 66\% against Skill Level 0, 85\% against Stockfish limited to 1320, and 57\% against Stockfish limited to 1500. The two rated settings give estimates of 1616 and 1553, and their 95\% intervals overlap heavily, so they agree. Combining all 79 rated games, the rating at which the Elo formula's expected total score equals the engine's actual total score is about 1576. For comparison, the engine in my second progress report, without checks in the quiescence search, won 6 of 10 games against the 1320 setting, which gave an estimate of about 1390. Interestingly, the engine did worse against Skill Level 0 than against the 1320 setting, even though Skill Level 0 is meant to be weaker. Skill Level 0 plays a mix of strong moves and deliberate random mistakes, while the strength limit seems to weaken Stockfish more evenly, so the two settings are not on the same scale. One game against the 1320 setting was left out because Stockfish repeatedly answered with White's moves when it was Black's turn, as if it had been sent the position one move earlier.
-
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Results against Stockfish 16 with the engine at 0.5 seconds per move and Stockfish at 0.1 seconds. Ratings are estimated with the Elo formula; Skill Level 0 has no official rating.}
 \label{tab:stockfish}
@@ -265,21 +186,11 @@ Both rated settings & 55 & 2 & 22 & 71\% & 1576 & \\
 
 \section{Conclusions}
 
-\subsection{Summary of Findings}
+The search was the strongest part of this project. Move ordering is what makes alpha-beta work, cutting the search by almost a factor of ten, as Knuth and Moore's analysis predicts \cite{knuth1975}, and the quiescence search costs a great deal of search time but pays for itself in play. Letting the quiescence search follow checks raised the puzzle score at one second from 119 to 150, and the estimated rating rose from about 1390 in my progress report to about 1576, although part of that rise may come from a faster machine and the larger number of games.
 
-The search was the strongest part of this project. Negamax with alpha-beta pruning and the standard improvements beat every simple opponent, including plain minimax with the same time per move, and earned an estimated rating of about 1576 against Stockfish's strength-limited settings. The ablation study showed clearly why. Move ordering is what makes alpha-beta work, cutting the search by almost a factor of ten, which is exactly what Knuth and Moore's analysis predicts \cite{knuth1975}. The transposition table saves another third of the work. The quiescence search costs a great deal of search time but pays for itself in play, winning 39 of 40 games against a version that searched a ply deeper without it. The most useful single change since my progress reports was letting the quiescence search follow checks. On the same machine it raised the puzzle score at one second from 119 to 150, at the cost of about 30\% more positions per search, and the estimated rating rose from about 1390 in my progress report to about 1576, although part of that rise may come from the faster machine and the larger number of games. It also reversed my earlier finding that the engine solved more puzzles without quiescence search, which turned out to be a sign that the quiescence search was missing checks, not that it was unnecessary.
+The genetic algorithm worked as an optimizer, and most of the weight changes made chess sense, but the improvement did not carry over to unseen positions or to games. Compared to David et al.\ \cite{david2014}, I used 800 training positions instead of 5,000, 20 generations instead of 200, and only ten parameters that mostly started from reasonable values, so there was less room to improve and more room to overfit. My results suggest that their second phase, play between candidates, is needed to turn imitation into playing strength, since a one-ply search often cannot tell why a move is good.
 
-The genetic algorithm was less successful. It worked as an optimizer. The population improved steadily, the best candidate matched Carlsen's move more often on the training positions than my hand-picked weights did, and most of the weight changes made chess sense, such as valuing pieces more relative to pawns and raising the king safety bonus. But the improvement did not carry over to positions the algorithm had not seen, and the evolved weights scored 47\% against the hand-picked weights over 100 games, a statistical tie. Compared to David et al.\ \cite{david2014}, my version used a much smaller training set, fewer generations, and only ten parameters, most of which started from reasonable values, so there was less room to improve and more room to overfit. Their results suggest that the imitation approach works well with thousands of positions and that a second phase of play between candidates is needed to turn imitation into playing strength. My results support the first part of that: with 300 training positions in my progress report, the algorithm turned the isolated pawn penalty into a bonus, while with 800 positions it kept the penalty, but 800 positions were still not enough to beat weights a person had picked.
-
-\subsection{Limitations}
-
-The biggest limitation is speed. Because the engine is written in Python, it searches only about 20,000 positions per second, which is hundreds of times slower than engines written in C or C++. This limits it to a depth of about three or four moves in half a second, and almost every weakness I saw in the games and puzzles comes from not seeing far enough ahead. Speed also limited the experiments. The genetic algorithm scored each candidate on 800 positions instead of the 5,000 used by David et al.\ \cite{david2014}, and ran for 20 generations instead of 200. Smaller training sets make overfitting more likely, which is what I saw when the evolved weights improved on the training positions but not on the held-out ones.
-
-A second limitation is that the fitness measure is only a stand-in for playing strength. Matching Carlsen's move with a one-ply search rewards weights that agree with a world champion's choices, but a shallow search often cannot tell why a move is good, so the best weights for imitation are not necessarily the best weights for winning games. The 100-game match was meant to test this directly. A third limitation is statistical. Even 40 games against each Stockfish setting gives a rating interval more than 300 points wide, and Stockfish's strength limit is calibrated against its own rating pool, so the rating is only a rough guide and not comparable to a human rating. One game against Stockfish at 1320 also had to be left out, because Stockfish repeatedly answered for the position one move earlier. I also found a bug late in the project: when even a depth-1 search ran out of time, the engine's fallback move came from a copy of the board that the interrupted search had changed. I fixed it before the final ablation games, and it occurred in only one move out of about 7,000 in the earlier weights match. Finally, all of the experiments ran on a four-core cloud machine at 2.3~GHz. Since every search has a fixed time limit, a faster computer would search deeper and play somewhat stronger, so the depths and ratings here are specific to that machine.
-
-\subsection{Future Work}
-
-The most direct improvement would be the second phase of David et al., where the best candidates from several imitation runs play games against each other. This would tune the weights for winning instead of imitation, and would fix weights that only fit the training positions. A larger training set and more generations would also help, and could be made affordable by caching evaluations or by scoring each candidate on a different random sample of positions each generation. On the search side, the standard next steps are null-move pruning, late move reductions, and a history heuristic for quiet moves, all of which let an engine search deeper in the same time. An opening book would avoid wasting time on well-known positions, and endgame-specific knowledge, such as how to checkmate with a rook, would help convert won positions. The largest gain would come from rewriting the search and evaluation in a faster language or with a faster board representation, since depth is the main thing holding the engine back.
+The biggest limitation is speed. In Python the engine searches only about 20,000 positions per second, so it reaches a depth of about three or four moves in half a second, and almost every weakness I saw comes from not seeing far enough ahead. The rating is also rough, since Stockfish's strength limit is calibrated against computer rating lists rather than human ratings. The most direct next steps are the second phase of David et al., a larger training set, and rewriting the engine in a faster language, since depth is the main thing holding it back.
 
 \renewcommand{\refname}{Works Cited}
 \begin{thebibliography}{9}
