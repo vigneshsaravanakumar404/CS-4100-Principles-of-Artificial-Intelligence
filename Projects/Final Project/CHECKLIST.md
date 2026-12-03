@@ -1,8 +1,8 @@
 # Final Project Checklist (due December 7)
 
-Last updated: 2026-12-03 01:15 UTC
+Last updated: 2026-12-03 02:05 UTC
 
-Progress: 32 / 39 done (82%)
+Progress: 37 / 39 done (95%)
 
 ## Code changes
 - [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
@@ -24,7 +24,7 @@ Progress: 32 / 39 done (82%)
 - [x] Puzzles: full engine 47% / 50% / 61% at 0.5 / 1 / 3 s; no checks 40%, no quiescence 37% at 1 s
 - [x] Baseline games: 60-0 against random, greedy, and plain minimax (depth 3.1 vs 2.3)
 - [x] 100-game match: evolved 39W 16D 45L (47%), Elo -21 (95% interval -85 to +42), a statistical tie
-- [ ] Ablation part 1 and 40-game part 2 (running)
+- [x] Ablation: ordering and quiescence matter most (89-98% scores); TT and checks 54% / 59% (not significant)
 - [x] Stockfish rerun not needed (evolved weights did not win)
 
 ## Paper (`final_report.tex`)
@@ -38,15 +38,15 @@ Progress: 32 / 39 done (82%)
 - [x] Results: baselines subsection and table
 - [x] Results: GA subsection, table, and two figures
 - [x] Results: evolved vs hand-picked match subsection
-- [ ] Results: all other subsections and tables
+- [x] Results: ablation and match subsections, all tables filled
 - [x] Conclusions: limitations and future work drafted
-- [ ] Conclusions: summary of findings (needs results)
+- [x] Conclusions: summary of findings
 - [x] Independent accuracy review of the paper against the code (22 fixes applied)
-- [ ] Trim paper to about 10-12 pages once results are in (14 now with empty tables)
-- [ ] Abstract numbers, remove every TODO, final page count check (aim for about 10-12)
+- [ ] Trim paper to about 13 pages (19 now; editing agent running)
+- [x] Abstract numbers filled, every TODO removed
 
 ## Code cleanup and submission
 - [x] Comments and docstrings added, README updated with citations
-- [ ] Every script runs from a clean copy (quick smoke test)
+- [x] Every script runs from a clean copy (smoke test passed, including make_dataset.py on a sample PGN)
 - [x] `make_submission.py` written
 - [ ] Build `final_submission.zip` (code, small data, results, figures, paper PDF) and check its size

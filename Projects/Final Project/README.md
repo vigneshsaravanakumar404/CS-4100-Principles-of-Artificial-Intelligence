@@ -17,6 +17,7 @@ A chess engine written in Python. It uses python-chess only for the rules of che
 | `puzzles.py` | Runs the engine on the 300 "Win At Chess" tactics puzzles in `data/wac.epd`, at several time limits and grouped by type of solution move. |
 | `stockfish.py` | Plays the engine against Stockfish at its weakest settings to estimate a rating. Stockfish is only an opponent. |
 | `make_figures.py` | Draws the figures in `figures/` from the saved results. |
+| `make_submission.py` | Builds `final_submission.zip` for Gradescope. |
 | `final_report.tex`, `final_report.pdf` | Final paper. |
 | `progress_report_1.pdf`, `progress_report_2.pdf` | Progress reports. |
 | `*_results.txt` | Output from the latest run of each script. |
@@ -34,6 +35,8 @@ python match.py
 python stockfish.py
 python make_figures.py
 ```
+
+`match.py` and `ablation.py` save each finished game in `checkpoints/`, so if they are stopped partway they continue where they left off when run again. Delete `checkpoints/` to start over.
 
 `stockfish.py` needs Stockfish installed and on the PATH. On Windows, download it from stockfishchess.org and either add it to the PATH or change `STOCKFISH` at the top of the file. `make_dataset.py` only needs to be rerun to rebuild the dataset, and needs `Carlsen.pgn` from pgnmentor.com (not included to keep the upload small). On 4 cores, `play.py` and `puzzles.py` take a few minutes, `ablation.py` and `match.py` take about half an hour each, and `ga.py` and `stockfish.py` take about two hours each.
 
