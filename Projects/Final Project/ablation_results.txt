@@ -10,3 +10,4 @@ Part 2: full engine vs each version, 40 games, 0.3 s per move
   vs No move ordering         32W  7D  1L  score 89% (95% interval 81% to 96%), full depth 3.1, theirs 2.1
   vs No transposition table   19W  5D 16L  score 54% (95% interval 39% to 68%), full depth 3.3, theirs 3.0
   vs No checks in quiescence  20W  7D 13L  score 59% (95% interval 45% to 73%), full depth 3.3, theirs 3.9
+  vs No quiescence search     39W  0D  1L  score 98% (95% interval 93% to 100%), full depth 2.9, theirs 3.9
