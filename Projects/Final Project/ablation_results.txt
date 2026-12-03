@@ -4,3 +4,6 @@ Part 1: search 4 positions to depth 4
   No transposition table     165,681 positions     9.8 s  reached depth 4 in 4/4
   No checks in quiescence     86,451 positions     4.3 s  reached depth 4 in 4/4
   No quiescence search        21,074 positions     1.1 s  reached depth 4 in 4/4
+  Plain alpha-beta           595,726 positions    33.5 s  reached depth 4 in 4/4
+
+Part 2: full engine vs each version, 40 games, 0.3 s per move

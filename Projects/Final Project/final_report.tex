@@ -126,28 +126,26 @@ Plain minimax (depth 2.3) & 20 & 0 & 0 & 3.1 & 20,603 \\
 
 \subsection{Ablation Study}
 
-\todo{Paragraph on part 1: positions searched to depth 4 by each version.}
+Table~\ref{tab:ablation1} shows how many positions each version searched to reach depth 4 on the four test positions. Move ordering matters by far the most. Without it, the engine searched over a million positions and still reached depth 4 on only two of the four positions within the 30-second limit, while the full engine needed 112,544 positions and 6.9 seconds. This matches Knuth and Moore's analysis \cite{knuth1975}, which says alpha-beta saves little when good moves are not searched first. The transposition table saved about a third of the work, since without it the engine needed 165,681 positions. The quiescence search is the one improvement that adds work. Without it, the engine needed only 21,074 positions, so about 80\% of the full engine's positions are spent following captures and checks past the depth limit. Following checks in particular increased the count from 86,451 to 112,544, about 30\% more. Plain alpha-beta, with none of the improvements, searched fewer positions than the version without move ordering only because it also has no quiescence search. The next part tests whether this extra work is worth it.
 
 \begin{table}[ht]
 \centering
-\caption{Ablation part 1: positions searched and time to search four test positions to depth 4. \todo{fill in}}
+\caption{Ablation part 1: positions searched and time taken to search four test positions to depth 4, with at most 30 seconds per position.}
 \label{tab:ablation1}
 \small
-\begin{tabular}{lccc}
+\begin{tabular}{lrrc}
 \toprule
 Version & Positions & Seconds & Reached depth 4 \\
 \midrule
-Full engine & \todo{} & \todo{} & \todo{} \\
-No move ordering & \todo{} & \todo{} & \todo{} \\
-No transposition table & \todo{} & \todo{} & \todo{} \\
-No quiescence search & \todo{} & \todo{} & \todo{} \\
-No checks in quiescence & \todo{} & \todo{} & \todo{} \\
-Plain alpha-beta & \todo{} & \todo{} & \todo{} \\
+Full engine & 112,544 & 6.9 & 4 of 4 \\
+No move ordering & 1,059,695 & 61.3 & 2 of 4 \\
+No transposition table & 165,681 & 9.8 & 4 of 4 \\
+No checks in quiescence & 86,451 & 4.3 & 4 of 4 \\
+No quiescence search & 21,074 & 1.1 & 4 of 4 \\
+Plain alpha-beta & 595,726 & 33.5 & 4 of 4 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-
 
 \todo{Paragraph on part 2: games between the full engine and each weakened version.}
 
