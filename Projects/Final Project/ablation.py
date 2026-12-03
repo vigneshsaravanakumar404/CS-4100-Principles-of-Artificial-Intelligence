@@ -3,6 +3,7 @@
 Part 1 searches a set of test positions to a fixed depth and counts positions searched.
 Part 2 plays the full engine against each weakened version with the same time per move.
 """
+import os
 import time
 
 import chess
@@ -51,12 +52,14 @@ if __name__ == "__main__":
         print(f"  {name:24s} {nodes:>9,} positions  {seconds:6.1f} s  "
               f"reached depth {DEPTH} in {finished}/{len(POSITIONS)}", flush=True)
 
+    os.makedirs("checkpoints", exist_ok=True)
     print(f"\nPart 2: full engine vs each version, {GAMES} games, {TIME_LIMIT} s per move")
     for name, options in VERSIONS.items():
         if not options:
             continue
         wins, draws, losses, history, opp_history = match(
-            Engine(TIME_LIMIT), Engine(TIME_LIMIT, **options), GAMES, openings=OPENINGS)
+            Engine(TIME_LIMIT), Engine(TIME_LIMIT, **options), GAMES, openings=OPENINGS,
+            checkpoint=f"checkpoints/ablation_{name.lower().replace(' ', '_')}.jsonl")
         depth, _ = search_stats(history)
         opp_depth, _ = search_stats(opp_history)
         low, high = score_interval(wins, draws, losses)

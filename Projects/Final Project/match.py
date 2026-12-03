@@ -5,6 +5,7 @@ of weights gets an easier opening or more games with the first move. Both sides 
 same search and the same time per move; only the evaluation weights differ.
 """
 import json
+import os
 import sys
 
 from engine import WEIGHTS, Engine
@@ -37,9 +38,10 @@ if __name__ == "__main__":
     # The last generation's best, which ga_test.py saves as "final_weights".
     evolved = log.get("final_weights", log["generations"][-1]["best_weights"])
     games = 2 * len(OPENINGS)
+    os.makedirs("checkpoints", exist_ok=True)
     wins, draws, losses, history, opp_history = match(
         Engine(TIME_LIMIT, weights=evolved), Engine(TIME_LIMIT, weights=WEIGHTS), games,
-        openings=OPENINGS)
+        openings=OPENINGS, checkpoint="checkpoints/match.jsonl")
     score = (wins + draws / 2) / games
     low, high = score_interval(wins, draws, losses)
     print(f"Evolved vs hand-picked weights, {games} games, {TIME_LIMIT} s per move")

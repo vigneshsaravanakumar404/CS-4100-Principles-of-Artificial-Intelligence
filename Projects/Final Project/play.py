@@ -1,4 +1,5 @@
 """Plays the engine against each baseline and prints the results."""
+import json
 import math
 import os
 from multiprocessing import Pool
@@ -55,28 +56,48 @@ def play_one(args):
     return outcome, engine.history, getattr(opponent, "history", [])
 
 
-def match(engine, opponent, games=GAMES, parallel=True, openings=OPENINGS):
-    """Returns (wins, draws, losses, engine search history, opponent search history)."""
-    jobs = [(engine, opponent, g, openings) for g in range(games)]
-    if parallel:
+def match(engine, opponent, games=GAMES, parallel=True, openings=OPENINGS, checkpoint=None):
+    """Returns (wins, draws, losses, engine search history, opponent search history).
+
+    If `checkpoint` is a file path, each finished game is appended to it, and games already
+    in the file are not played again. This lets a long match resume after a crash.
+    """
+    done = {}
+    if checkpoint and os.path.exists(checkpoint):
+        with open(checkpoint) as f:
+            for line in f:
+                record = json.loads(line)
+                done[record["game"]] = (record["outcome"], record["history"], record["opp_history"])
+    jobs = [(engine, opponent, g, openings) for g in range(games) if g not in done]
+    results = dict(done)
+
+    def save(game, result):
+        results[game] = result
+        if checkpoint:
+            with open(checkpoint, "a") as f:
+                f.write(json.dumps({"game": game, "outcome": result[0], "history": result[1],
+                                    "opp_history": result[2]}) + "\n")
+
+    if parallel and jobs:
         # Each game runs in its own process. Both players in a game share that process, so
         # neither side gets more CPU time than the other.
         with Pool(WORKERS) as pool:
-            results = pool.map(play_one, jobs)
+            for game, result in pool.imap_unordered(play_numbered, jobs):
+                save(game, result)
     else:
-        results = [play_one(job) for job in jobs]
-    outcomes = [r[0] for r in results]
-    engine_history = [h for r in results for h in r[1]]
-    opponent_history = [h for r in results for h in r[2]]
+        for job in jobs:
+            save(job[2], play_one(job))
+    ordered = [results[g] for g in range(games)]
+    outcomes = [r[0] for r in ordered]
+    engine_history = [h for r in ordered for h in r[1]]
+    opponent_history = [h for r in ordered for h in r[2]]
     return (outcomes.count("W"), outcomes.count("D"), outcomes.count("L"),
             engine_history, opponent_history)
 
 
-def search_stats(history):
-    """Average depth reached and positions searched per second over all moves in a match."""
-    depth = sum(h[0] for h in history) / len(history)
-    nodes_per_sec = sum(h[1] for h in history) / sum(h[2] for h in history)
-    return depth, nodes_per_sec
+def play_numbered(job):
+    """play_one, but also returns the game number, for results that arrive out of order."""
+    return job[2], play_one(job)
 
 
 def score_interval(wins, draws, losses):
