@@ -226,6 +226,7 @@ class Engine:
         start = time.time()
         self.deadline = start + self.time_limit
         best, depth = None, 0
+        root = board
         board = board.copy()  # a timeout leaves pushed moves behind, so never search the real board
         try:
             while depth < self.max_depth:
@@ -234,7 +235,9 @@ class Engine:
         except Timeout:
             pass  # keep the move from the last depth that finished
         self.history.append((depth, self.nodes, time.time() - start))
-        return best or next(iter(board.legal_moves))
+        # If not even depth 1 finished, play any legal move. It must come from the real board,
+        # since the interrupted search may have left moves pushed on the copy.
+        return best or next(iter(root.legal_moves))
 
     def order(self, board, moves, first=None, depth=None):
         """Sorts moves so the likely best ones come first, which lets alpha-beta prune more.
