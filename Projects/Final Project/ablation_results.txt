@@ -2,3 +2,5 @@ Part 1: search 4 positions to depth 4
   Full engine                112,544 positions     6.6 s  reached depth 4 in 4/4
   No move ordering         1,044,695 positions    61.2 s  reached depth 4 in 2/4
   No transposition table     165,681 positions     9.8 s  reached depth 4 in 4/4
+  No checks in quiescence     86,451 positions     4.3 s  reached depth 4 in 4/4
+  No quiescence search        21,074 positions     1.1 s  reached depth 4 in 4/4
