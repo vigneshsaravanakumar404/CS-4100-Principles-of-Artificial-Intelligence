@@ -26,3 +26,6 @@ Labs/lab3/model.pth
 Homeworks/HW3/data/
 Homeworks/HW3/checkpoints/
 Homeworks/HW3/logs/
+
+# Resume data written by match.py and ablation.py
+Projects/Final Project/checkpoints/
