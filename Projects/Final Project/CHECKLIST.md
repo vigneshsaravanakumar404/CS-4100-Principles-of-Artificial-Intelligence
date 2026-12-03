@@ -1,8 +1,8 @@
 # Final Project Checklist (due December 7)
 
-Last updated: 2026-12-02 23:55 UTC
+Last updated: 2026-12-03 01:15 UTC
 
-Progress: 29 / 38 done (76%)
+Progress: 32 / 39 done (82%)
 
 ## Code changes
 - [x] Quiescence search follows checks (puzzles 95 -> 149 / 300 in a quick test)
@@ -23,9 +23,9 @@ Progress: 29 / 38 done (76%)
 - [x] Unused-position test: GA final 33.4%, best held-out 33.8%, hand-picked 33.3% (no real difference)
 - [x] Puzzles: full engine 47% / 50% / 61% at 0.5 / 1 / 3 s; no checks 40%, no quiescence 37% at 1 s
 - [x] Baseline games: 60-0 against random, greedy, and plain minimax (depth 3.1 vs 2.3)
-- [ ] 100-game match, evolved vs hand-picked (running)
-- [ ] Ablation part 1 and 40-game part 2 (after the GA, needs all 4 cores)
-- [ ] Stockfish rerun with evolved weights, only if they win the match
+- [x] 100-game match: evolved 39W 16D 45L (47%), Elo -21 (95% interval -85 to +42), a statistical tie
+- [ ] Ablation part 1 and 40-game part 2 (running)
+- [x] Stockfish rerun not needed (evolved weights did not win)
 
 ## Paper (`final_report.tex`)
 - [x] Introduction (includes David et al. 2014)
@@ -37,6 +37,7 @@ Progress: 29 / 38 done (76%)
 - [x] Results: puzzles subsection, table, and figure
 - [x] Results: baselines subsection and table
 - [x] Results: GA subsection, table, and two figures
+- [x] Results: evolved vs hand-picked match subsection
 - [ ] Results: all other subsections and tables
 - [x] Conclusions: limitations and future work drafted
 - [ ] Conclusions: summary of findings (needs results)

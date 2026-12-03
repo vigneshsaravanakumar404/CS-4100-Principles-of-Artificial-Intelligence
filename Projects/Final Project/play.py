@@ -100,6 +100,13 @@ def play_numbered(job):
     return job[2], play_one(job)
 
 
+def search_stats(history):
+    """Average depth reached and positions searched per second over all moves in a match."""
+    depth = sum(h[0] for h in history) / len(history)
+    nodes_per_sec = sum(h[1] for h in history) / sum(h[2] for h in history)
+    return depth, nodes_per_sec
+
+
 def score_interval(wins, draws, losses):
     """95% confidence interval for the match score, using the normal approximation."""
     games = wins + draws + losses

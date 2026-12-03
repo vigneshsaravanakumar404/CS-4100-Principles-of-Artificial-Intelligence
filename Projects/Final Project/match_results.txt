@@ -1,0 +1,4 @@
+Evolved vs hand-picked weights, 100 games, 0.5 s per move
+  39W 16D 45L for the evolved weights, score 47.0% (95% interval 38.0% to 56.0%)
+  Elo difference -21 (95% interval -85 to +42)
+  evolved weights: {'knight': 323.0, 'bishop': 424.7, 'rook': 616.4, 'queen': 1062.0, 'mobility': 5.8, 'doubled_pawn': -16.1, 'isolated_pawn': -9.7, 'passed_pawn': 10.7, 'king_shield': 30, 'bishop_pair': 10.9}
