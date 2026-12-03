@@ -16,6 +16,8 @@ from play import elo_difference, match, score_interval, search_stats
 
 GAMES = 40  # per opponent
 TIME_LIMIT = 0.5
+# Path to the Stockfish program. On Windows, download it from stockfishchess.org and either
+# add it to the PATH or put its full path here.
 STOCKFISH = shutil.which("stockfish") or "/usr/games/stockfish"
 
 

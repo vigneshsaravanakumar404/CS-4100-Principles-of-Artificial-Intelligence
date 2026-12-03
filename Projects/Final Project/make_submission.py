@@ -4,7 +4,7 @@ import glob
 import os
 import zipfile
 
-PATTERNS = ["*.py", "README.md", "*_results.txt", "final_report.tex", "final_report.pdf",
+PATTERNS = ["*.py", "*_results.txt", "final_report.tex", "final_report.pdf",
             "data/*.csv", "data/*.epd", "data/*.json", "figures/*.pdf"]
 
 if __name__ == "__main__":

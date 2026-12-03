@@ -102,7 +102,7 @@ Plain alpha-beta & 595,726 & 33.5 & 4 of 4 & 38 & 2 & 0 & 98\% (94 to 100\%) & 2
 
 \subsection{Genetic Algorithm and Weights Match}
 
-Figure~\ref{fig:ga} shows the genetic algorithm. On the training positions, the mean fitness rose from 30.2\% to 37.1\%, and the best candidate rose from 36.1\% to 37.8\%, compared to 35.9\% for my hand-picked weights. On the held-out positions, however, the best candidate started at 33.9\% and ended at 32.9\%, below the hand-picked weights at 34.3\%. On the 1,400 unused positions (Table~\ref{tab:weights}), the evolved and hand-picked weights scored 33.4\% and 33.3\%, well within the interval of about $\pm 2.5$ points. The algorithm learned to fit its training positions better, but this did not carry over to new positions.
+Figure~\ref{fig:ga}, drawn with matplotlib \cite{matplotlib}, shows the genetic algorithm. On the training positions, the mean fitness rose from 30.2\% to 37.1\%, and the best candidate rose from 36.1\% to 37.8\%, compared to 35.9\% for my hand-picked weights. On the held-out positions, however, the best candidate started at 33.9\% and ended at 32.9\%, below the hand-picked weights at 34.3\%. On the 1,400 unused positions (Table~\ref{tab:weights}), the evolved and hand-picked weights scored 33.4\% and 33.3\%, well within the interval of about $\pm 2.5$ points. The algorithm learned to fit its training positions better, but this did not carry over to new positions.
 
 \begin{figure}[htbp]
 \centering
@@ -200,6 +200,9 @@ O.~E. David, H.~J. van den Herik, M.~Koppel, and N.~S. Netanyahu, ``Genetic algo
 
 \bibitem{knuth1975}
 D.~E. Knuth and R.~W. Moore, ``An analysis of alpha-beta pruning,'' \emph{Artificial Intelligence}, vol.~6, no.~4, pp.~293--326, 1975.
+
+\bibitem{matplotlib}
+J.~D. Hunter, ``Matplotlib: A 2D graphics environment,'' \emph{Computing in Science \& Engineering}, vol.~9, no.~3, pp.~90--95, 2007.
 
 \bibitem{michniewski}
 T.~Michniewski, ``Simplified evaluation function,'' Chess Programming Wiki. \url{https://www.chessprogramming.org/Simplified_Evaluation_Function}
