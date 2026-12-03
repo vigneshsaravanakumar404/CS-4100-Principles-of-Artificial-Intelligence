@@ -1,0 +1,124 @@
+{
+ "model": "deep_cnn",
+ "seed": 0,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.0824760580062867,
+   "train_acc": 0.61474,
+   "time": 20.871205806732178
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.821873603463173,
+   "train_acc": 0.70928,
+   "time": 42.67280173301697
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.6276779425144196,
+   "train_acc": 0.77898,
+   "time": 64.520672082901
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.6011117309331894,
+   "train_acc": 0.79004,
+   "time": 86.42723822593689
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.5234052875638008,
+   "train_acc": 0.8188,
+   "time": 105.89237141609192
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.4957644808292389,
+   "train_acc": 0.82778,
+   "time": 127.31484484672546
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.43468720704317093,
+   "train_acc": 0.8494,
+   "time": 148.79360961914062
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.43020003437995913,
+   "train_acc": 0.85014,
+   "time": 170.22387075424194
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.39588178902864457,
+   "train_acc": 0.864,
+   "time": 191.0299472808838
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.4744045275449753,
+   "train_acc": 0.83248,
+   "time": 211.49702501296997
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.3689151254296303,
+   "train_acc": 0.87092,
+   "time": 233.30672359466553
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.3688514804840088,
+   "train_acc": 0.87166,
+   "time": 259.0692467689514
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.3482228657603264,
+   "train_acc": 0.88152,
+   "time": 289.0258240699768
+  },
+  {
+   "epoch": 14,
+   "train_loss": 0.3479388102889061,
+   "train_acc": 0.8806,
+   "time": 310.01347064971924
+  },
+  {
+   "epoch": 15,
+   "train_loss": 0.27910894379019735,
+   "train_acc": 0.90524,
+   "time": 322.1389603614807
+  },
+  {
+   "epoch": 16,
+   "train_loss": 0.27378070443868635,
+   "train_acc": 0.90598,
+   "time": 333.89777851104736
+  },
+  {
+   "epoch": 17,
+   "train_loss": 0.28646911174058914,
+   "train_acc": 0.90002,
+   "time": 345.11343264579773
+  }
+ ],
+ "stop_reason": "loss increased at epoch 17",
+ "final_epoch": 16,
+ "params": 3250122,
+ "args": {
+  "model": "deep_cnn",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "batch_size": 64,
+  "lr": 0.02,
+  "min_epochs": 10,
+  "max_epochs": 50,
+  "test_only": false
+ }
+}

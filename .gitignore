@@ -23,3 +23,6 @@ Notes/cheatsheet/*.aux
 Notes/cheatsheet/*.log
 Labs/lab3/data/
 Labs/lab3/model.pth
+Homeworks/HW3/data/
+Homeworks/HW3/checkpoints/
+Homeworks/HW3/logs/
