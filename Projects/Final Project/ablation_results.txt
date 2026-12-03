@@ -7,3 +7,4 @@ Part 1: search 4 positions to depth 4
   Plain alpha-beta           595,726 positions    33.5 s  reached depth 4 in 4/4
 
 Part 2: full engine vs each version, 40 games, 0.3 s per move
+  vs No move ordering         32W  7D  1L  score 89% (95% interval 81% to 96%), full depth 3.1, theirs 2.1
