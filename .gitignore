@@ -23,4 +23,3 @@ Notes/cheatsheet/*.aux
 Notes/cheatsheet/*.log
 Labs/lab3/data/
 Labs/lab3/model.pth
-__pycache__/
