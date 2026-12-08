@@ -20,3 +20,6 @@ Lecture slides from Prof. Sloan, in the order they were covered.
 | 13 | [13_introml.pptx](13_introml.pptx) | SARSA and on vs. off policy, intro to machine learning, features, evaluation metrics (accuracy, precision, recall) |
 | 14 | [14_linear.pptx](14_linear.pptx) | Baselines, human performance, linear regression, the perceptron and linear classification |
 | 15 | [15_neural.pptx](15_neural.pptx) | Limits of linear models, the XOR problem, neural networks, forward and back propagation |
+| 16 | [16_nn2.pptx](16_nn2.pptx) | Deep neural networks, dropout, underfitting and overfitting, big data, transfer learning |
+| 17 | [17_sequences.pptx](17_sequences.pptx) | Sequence models, recurrent networks, backpropagation through time, gating, encoder-decoder, attention and self-attention |
+| 18 | [18_ethics.pptx](18_ethics.pptx) | AI ethics, accountability, misinformation, where AI succeeds and where to limit it, final prep |
