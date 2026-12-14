@@ -4,3 +4,6 @@ pygame-ce
 ipykernel
 notebook
 chess
+gymnasium
+tqdm
+matplotlib
