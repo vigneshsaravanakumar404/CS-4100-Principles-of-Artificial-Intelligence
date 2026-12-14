@@ -19,13 +19,15 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
-Notes/cheatsheet/*.aux
-Notes/cheatsheet/*.log
-Labs/lab3/data/
-Labs/lab3/model.pth
+Labs/LAB03-pytorch/data/
+Labs/LAB03-pytorch/model.pth
 Homeworks/HW3/data/
 Homeworks/HW3/checkpoints/
 Homeworks/HW3/logs/
 
 # Resume data written by match.py and ablation.py
-Projects/Final Project/checkpoints/
+Projects/P01-chess-engine/checkpoints/
+*.zip
+
+# Tool output
+.playwright-mcp/

@@ -1,7 +1,7 @@
 # CS 4100: Principles of Artificial Intelligence
 
 <div align="center">
-  <img src="image.png" width="500" style="background-color: white;">
+  <img src="assets/banner.png" width="500" style="background-color: white;">
   <br><br>
   <h2>Principles of Artificial Intelligence</h2>
   <p><strong>4 Credit Hours | Khoury College of Computer Science</strong></p>
