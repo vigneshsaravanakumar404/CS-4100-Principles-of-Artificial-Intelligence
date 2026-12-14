@@ -1,0 +1,18 @@
+category,item,score,out_of,percent,weight,source,folder
+Labs,Lab 1,25,25,100.0,10%,Gradescope,Labs/LAB01-intro-python
+Labs,Lab 2,25,25,100.0,10%,Gradescope,Labs/LAB02-gymnasium
+Labs,Lab 3,,25,,10%,pending,Labs/LAB03-pytorch
+Exams,Midterm,42,50,84.0,30%,Gradescope,Exams/Midterm
+Exams,Final exam,,,,30%,pending,Exams/Final
+Programming Assignments,Programming Assignment 1,50,50,100.0,30%,Gradescope,Homeworks/HW01-shape-placement
+Programming Assignments,Programming Assignment 2,48,50,96.0,30%,Gradescope,Homeworks/HW02-q-learning
+Programming Assignments,Programming Assignment 3,,50,,30%,pending,Homeworks/HW3
+Project,Project Proposal,5,5,100.0,25%,Gradescope,Projects/P01-chess-engine/proposal
+Project,Literature Review,10,10,100.0,25%,Gradescope,Projects/P01-chess-engine/literature-review
+Project,First progress report,5,5,100.0,25%,Gradescope,Projects/P01-chess-engine/progress-reports
+Project,Final Progress Report,5,5,100.0,25%,Gradescope,Projects/P01-chess-engine/progress-reports
+Project,Project Check-in,,0,,25%,pending,Projects/P01-chess-engine
+Project,Final Project Submission,,100,,25%,pending,Projects/P01-chess-engine
+Miscellaneous,Homework 0,5,5,100.0,5%,Gradescope,Homeworks/HW00-intro-to-ai
+Miscellaneous,PollEv Activities,3,8,37.5,5%,Canvas,
+Miscellaneous,Project Discussion Notes,,3,,5%,pending,
