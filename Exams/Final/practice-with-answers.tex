@@ -1,0 +1,192 @@
+% Final exam practice: each question on its own page, its answer on the next page.
+% Q1-Q12 are the Canvas final prep doc problems; Q13-Q20 are extra problems of the same kinds.
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\relu}{\operatorname{ReLU}}
+\newcounter{q}
+\newcommand{\topic}[1]{{\color{gray}\small #1}\par}
+% \question{topic}{text}
+\newcommand{\question}[2]{\clearpage\stepcounter{q}\topic{#1}{\Large\bfseries Question \theq}\par\medskip #2}
+% \answer{text}
+\newcommand{\answer}[1]{\clearpage\topic{Answer}{\Large\bfseries\color{ForestGreen} Answer \theq}\par\medskip #1}
+\newcommand{\hmmfig}{\begin{center}\includegraphics[width=0.75\linewidth]{practice-figures/hmm.png}\end{center}}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries CS 4100 Final: Practice}\par\bigskip
+Each question is on its own page. Its answer is on the next page.\par
+Questions 1--12: the Canvas final prep doc. Questions 13--20: extra problems of the same kinds.\par
+Use only your cheat sheet.
+\end{center}
+
+%==================== PREP DOC: HMM ====================
+\question{Prep doc: Hidden Markov models}{%
+Consider the following HMM:
+\hmmfig
+Assuming the starting probability of On Time is 0.5, what is $P(\text{On Time, Happy})$ on the first day?}
+\answer{%
+\[P(\text{OT})\cdot P(\text{Happy}\mid\text{OT})=0.5\times0.9=\mathbf{0.45}\]
+Day 1 = start probability $\times$ the emission for the mood seen that day. The Happy emission from On Time is the 0.9 arrow.}
+
+\question{Prep doc: Hidden Markov models}{%
+\hmmfig
+Assuming the starting probability of On Time is 0.5, what is $P(\text{On Time, Late, Very Late})$?}
+\answer{%
+\[P(\text{OT})\cdot P(\text{L}\mid\text{OT})\cdot P(\text{VL}\mid\text{L})=0.5\times0.1\times0.4=\mathbf{0.02}\]
+Only states are given (no moods), so multiply the start probability by each transition and skip emissions.\\
+On Time $\to$ Late is the 0.1 arrow; Late $\to$ Very Late is the 0.4 arrow.}
+
+\question{Prep doc: Hidden Markov models}{%
+Assume that you have recorded my mood every day for a week and would now like to determine which days my train was on time. What algorithm can efficiently predict this?}
+\answer{%
+The \textbf{Viterbi algorithm}.\\
+This is \emph{decoding}: given the observations (moods), find the most likely sequence of hidden states (train lateness). Viterbi does it with dynamic programming (take the max at each step and keep backpointers), instead of checking all $3^7$ state sequences.\\
+(The forward algorithm would only give the probability of the mood sequence, not which states produced it.)}
+
+%==================== PREP DOC: RL ====================
+\question{Prep doc: Reinforcement learning}{%
+Let us imagine we are trying to train an agent to learn how to play Pacman. What is one advantage of using reinforcement learning over supervised learning in this situation?}
+\answer{%
+Supervised learning would need a labeled dataset with the ``correct'' move for a huge number of game states, which doesn't exist and would be impractical to create. Reinforcement learning only needs a reward signal (the game score). The agent plays many games itself and learns which moves lead to reward, and it can discover strategies better than any labels a human could provide.}
+
+\question{Prep doc: Reinforcement learning}{%
+Describe a reward function that could be used to train this Pacman agent. Include at least one event that would give the agent a positive reward and one event that would give the agent a negative reward.}
+\answer{%
+Positive: $+10$ for eating a dot, $+50$ for a power pellet, $+200$ for eating a scared ghost, $+500$ for clearing the level.\\
+Negative: $-500$ for being caught by a ghost, and a small $-1$ every time step so the agent doesn't wander.\\
+(Any reasonable values work, as long as the big real goals outweigh the small per-step rewards.)}
+
+\question{Prep doc: Reinforcement learning}{%
+Assume that we are using Q-learning for this Pacman agent. The agent starts in state $S$ and first chooses to move right. After making this move, the agent eats a dot, moves into a previously unexplored state, and faces no other (positive or negative) consequences. After this single step, is $Q(S,\text{right})$ positive, negative, or zero? Explain why.}
+\answer{%
+\textbf{Positive.}
+\[Q(S,\text{right})\leftarrow Q(S,\text{right})+\alpha\,[\,r+\gamma\max_{a'}Q(s',a')-Q(S,\text{right})\,]=0+\alpha\,[\,r+\gamma\cdot0-0\,]=\alpha r\]
+All Q values start at 0. The new state was never explored, so all its Q values are still 0. The reward $r$ for eating a dot is positive and $\alpha>0$, so $Q(S,\text{right})=\alpha r>0$.}
+
+%==================== PREP DOC: PERCEPTRON ====================
+\question{Prep doc: Perceptrons}{%
+Consider the two following data sets, each of which has two features. Points in the positive class are $+$; points in the negative class are $-$.
+\begin{center}\includegraphics[width=0.9\linewidth]{practice-figures/perceptron.png}\end{center}
+Which of these two data sets can be better classified by a properly trained perceptron? Explain your answer.}
+\answer{%
+The \textbf{left} data set.\\
+A perceptron can only draw a single straight line (a linear decision boundary). In the left set, the $+$ points are in the bottom-left and the $-$ points are in the top-right, so one line separates them (linearly separable). In the right set, the $+$ points are surrounded by $-$ points on every side, so no straight line separates them and the perceptron will always misclassify some points.}
+
+\question{Prep doc: Perceptrons}{%
+Let us assume that our perceptron has weights of $\langle1,-1\rangle$ and a bias of 0. How would it classify the point $\langle2,3\rangle$?}
+\answer{%
+\[\mathbf w\cdot\mathbf x+b=1\cdot2+(-1)\cdot3+0=-1\]
+The score is negative, so the point is classified as \textbf{negative}.}
+
+\question{Prep doc: Perceptrons}{%
+(Same perceptron: weights $\langle1,-1\rangle$, bias 0.) If the point $\langle2,3\rangle$ is a positive point in our training set, would the weights get updated after this point was encountered during training? If so, what would the updated weights be?}
+\answer{%
+\textbf{Yes.} The perceptron predicted negative but the label is positive, so it is wrong and updates:
+\[\mathbf w\leftarrow\mathbf w+y\,\mathbf x=\langle1,-1\rangle+\langle2,3\rangle=\mathbf{\langle3,2\rangle},\qquad b\leftarrow b+y=0+1=\mathbf1\]
+Check: $3\cdot2+2\cdot3+1=13>0$, so the point is now classified positive.}
+
+%==================== PREP DOC: NN ====================
+\question{Prep doc: Neural networks}{%
+The following network has one hidden layer and is used for a regression problem on data with two features. Weights are on the diagram; all biases are 0.
+\begin{center}\includegraphics[width=0.75\linewidth]{practice-figures/network.png}\end{center}
+Using ReLU as the activation function for the hidden layer, what would the output of this network be on the input $x_1=2$ and $x_2=3$? Show all work.}
+\answer{%
+\begin{align*}
+h_1&=\relu(1\cdot x_1+1\cdot x_2)=\relu(2+3)=\relu(5)=5\\
+h_2&=\relu(-1\cdot x_1+2\cdot x_2)=\relu(-2+6)=\relu(4)=4\\
+\text{output}&=1\cdot h_1+(-1)\cdot h_2=5-4=\mathbf1
+\end{align*}
+Regression, so no activation on the output unit.}
+
+\question{Prep doc: Neural networks}{%
+What are the advantages and disadvantages of using ReLU as the activation function in this network?}
+\answer{%
+\textbf{Advantages:} very cheap to compute; its gradient is 1 whenever the unit fires, so it doesn't suffer from the vanishing gradient problem and deep networks train quickly; it is the most common choice in practice.\\
+\textbf{Disadvantages:} ``dead'' units: if a unit's input is always negative, its output and gradient are always 0, so its weights never update (leaky ReLU fixes this); its outputs are never negative, so hidden outputs don't have mean 0.}
+
+\question{Prep doc: Neural networks}{%
+How would you adjust the output layer of this network to use it for binary classification?}
+\answer{%
+Use \textbf{a single output unit with a sigmoid activation}, so the output is between 0 and 1 and can be read as the probability of the positive class (predict positive if $\ge0.5$). Train with \textbf{cross-entropy} loss instead of squared loss.\\
+(If the labels are $\pm1$, a tanh or sign output with threshold 0 also works.)}
+
+%==================== EXTRA ====================
+\question{Extra: Hidden Markov models}{%
+Use the same train/mood HMM, with the lecture's starting probabilities: On Time 0.4, Late 0.4, Very Late 0.2.
+\hmmfig
+(a) What is $P(\text{Very Late, Sad})$ on the first day?\\
+(b) What is $P(\text{Late, Late, On Time})$?}
+\answer{%
+(a) $P(\text{VL})\cdot P(\text{Sad}\mid\text{VL})=0.2\times0.6=\mathbf{0.12}$\\[4pt]
+(b) $P(\text{L})\cdot P(\text{L}\mid\text{L})\cdot P(\text{OT}\mid\text{L})=0.4\times0.2\times0.4=\mathbf{0.032}$\\
+(States only, so no emissions. Late's self-loop is 0.2; Late $\to$ On Time is 0.4.)}
+
+\question{Extra: Forward algorithm}{%
+Same HMM, starting probabilities On Time 0.4, Late 0.4, Very Late 0.2. Use the forward algorithm to find $P(\text{Sad, Happy})$.
+\hmmfig}
+\answer{%
+\textbf{Column 1 (Sad):} start $\times$ $P(\text{Sad}\mid\cdot)$:\quad OT $.4\cdot.1=.04$,\quad L $.4\cdot.5=.2$,\quad VL $.2\cdot.6=.12$\\[4pt]
+\textbf{Column 2 (Happy):} for each state, sum (previous $\alpha\times$ transition into it), then $\times$ $P(\text{Happy}\mid\cdot)$:
+\begin{align*}
+\alpha_2(\text{OT})&=.9\,(.04\cdot.8+.2\cdot.4+.12\cdot.6)=.9\cdot.184=.1656\\
+\alpha_2(\text{L})&=.5\,(.04\cdot.1+.2\cdot.2+.12\cdot.3)=.5\cdot.08=.04\\
+\alpha_2(\text{VL})&=.4\,(.04\cdot.1+.2\cdot.4+.12\cdot.1)=.4\cdot.096=.0384
+\end{align*}
+$P(\text{Sad, Happy})=.1656+.04+.0384=\mathbf{0.244}$}
+
+\question{Extra: Q-learning}{%
+A Q-learning Pacman agent uses $\alpha=0.5$ and $\gamma=1$. Currently $Q(S,\text{left})=2$. The agent moves left from $S$, is caught by a ghost ($r=-500$), and the game ends. What is the new $Q(S,\text{left})$?}
+\answer{%
+The game ended, so the next state is terminal and $\max_{a'}Q(s',a')=0$.
+\[Q(S,\text{left})\leftarrow2+0.5\,[\,-500+1\cdot0-2\,]=2+0.5\cdot(-502)=2-251=\mathbf{-249}\]}
+
+\question{Extra: Perceptrons}{%
+A perceptron has weights $\langle1,-1\rangle$ and bias 0. The training point $\langle4,1\rangle$ has a \emph{negative} label. Does the perceptron update? If so, what are the new weights and bias?}
+\answer{%
+Score $=1\cdot4+(-1)\cdot1+0=3>0$, so it predicts positive. The label is negative, so it is wrong: \textbf{yes, update}.
+\[\mathbf w\leftarrow\langle1,-1\rangle-\langle4,1\rangle=\mathbf{\langle-3,-2\rangle},\qquad b\leftarrow0-1=\mathbf{-1}\]
+Check: $-12-2-1=-15<0$, now negative.}
+
+\question{Extra: Neural networks}{%
+Same network as Question 10 (ReLU hidden layer, biases 0, regression).
+\begin{center}\includegraphics[width=0.7\linewidth]{practice-figures/network.png}\end{center}
+What is the output on $x_1=1$, $x_2=-2$?}
+\answer{%
+\begin{align*}
+h_1&=\relu(1\cdot1+1\cdot(-2))=\relu(-1)=0\\
+h_2&=\relu(-1\cdot1+2\cdot(-2))=\relu(-5)=0\\
+\text{output}&=1\cdot0+(-1)\cdot0=\mathbf0
+\end{align*}
+Both hidden sums are negative, so ReLU turns them into 0.}
+
+\question{Extra: Exploration vs exploitation}{%
+A Q-learning agent uses $\varepsilon$-greedy, starting at $\varepsilon=1$ and multiplying $\varepsilon$ by 0.99 after each episode. In episode 3, its Q-table says moving right is best, but the agent moves left into a wall. How likely is it to take a move like this? Explain your answer. (You do not need to give an exact number.)}
+\answer{%
+\textbf{Very likely.} After 2 episodes, $\varepsilon\approx0.99^2\approx0.98$, so about 98\% of moves are chosen at random (exploration), regardless of what the Q-table says. On top of that, the Q-values are still close to 0 this early, so ``best'' barely means anything. Later in training $\varepsilon$ gets small and the agent would almost always take the best move.}
+
+\question{Extra: Markov chains}{%
+A two-state weather chain: if it is sunny, the next day is rainy with probability 0.2. If it is rainy, the next day is sunny with probability 0.6. What is the stable (stationary) state?}
+\answer{%
+Two states: flow out of sunny = flow out of rainy.
+\[0.2\,\pi_{\text{sun}}=0.6\,\pi_{\text{rain}}\Rightarrow\pi_{\text{sun}}=3\,\pi_{\text{rain}}\]
+With $\pi_{\text{sun}}+\pi_{\text{rain}}=1$: $4\pi_{\text{rain}}=1$, so $\pi=(\text{sun }\mathbf{3/4},\ \text{rain }\mathbf{1/4})$.\\
+Check: $P(\text{sun tomorrow})=.75\cdot.8+.25\cdot.6=.6+.15=.75$. \checkmark}
+
+\question{Extra: Evaluation}{%
+A spam filter is tested on 200 emails, 50 of which are spam. It flags 40 emails as spam, and 30 of those really are spam.\\
+(a) What are its precision and recall?\\
+(b) For a spam filter, which of the two matters more? Explain.}
+\answer{%
+(a) Precision $=\dfrac{TP}{TP+FP}=\dfrac{30}{40}=\mathbf{0.75}$.\qquad Recall $=\dfrac{TP}{TP+FN}=\dfrac{30}{50}=\mathbf{0.6}$.\\[4pt]
+(b) \textbf{Precision.} A false positive sends a real email to spam, and the user may never see it; a false negative only lets one spam email through. False alarms are the costly mistake, so we want few of them (high precision).}
+
+\end{document}
