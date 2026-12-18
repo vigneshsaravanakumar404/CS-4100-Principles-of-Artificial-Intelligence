@@ -1,0 +1,563 @@
+% CS 4100 final: step-by-step procedures. One US Letter page, both sides.
+% Source text: procedures.md (same content).
+\documentclass[10pt]{article}
+\usepackage[letterpaper,top=0.25in,bottom=0.15in,left=0.15in,right=0.15in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{multicol}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\DeclareUnicodeCharacter{00B7}{\ensuremath{\cdot}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{00F7}{\ensuremath{\div}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03B3}{\ensuremath{\gamma}}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\providecommand{\tightlist}{}
+\providecommand{\texorpdfstring}[2]{#1}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\setlength{\columnsep}{6pt}
+\setlength{\columnseprule}{0.3pt}
+\def\columnseprulecolor{\color{black!35}}
+\setlength{\fboxsep}{1.2pt}
+\setlist{nosep,leftmargin=10pt,labelsep=3pt}
+\setlist[itemize]{label=\textbullet}
+\definecolor{hd}{HTML}{1F3F8F}
+\newcommand{\secbox}[1]{\colorbox{hd}{\parbox{\dimexpr\columnwidth-2\fboxsep}{\strut#1}}}
+\titleformat{\section}{\color{white}\bfseries\normalsize}{}{0pt}{\secbox}
+\titlespacing*{\section}{0pt}{3pt}{1pt}
+\begin{document}
+\fontsize{12.5}{14}\selectfont
+\raggedcolumns
+\raggedright
+\begin{multicols*}{3}
+{\centering\textbf{CS 4100 Final: Exact Procedures}\par}
+\section{1. HMM: chance of a specific
+story}
+
+\textbf{You'll see:} ``P(On Time, Happy)'' or ``P(On Time, Late, Very
+Late)''
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Write the story day by day. Each item in the list is the next day.
+  P(On Time, Late, Very Late) = day 1 On Time, day 2 Late, day 3 Very
+  Late.
+\item
+  Day 1 = the start probability of that train (given in the question).
+\item
+  For each next day, multiply by the \textbf{solid arrow} from
+  yesterday's train to today's train.
+\item
+  Only if a mood is given for a day, also multiply by the \textbf{dotted
+  arrow} from that day's train to that mood.
+\item
+  Multiply everything together.
+\end{enumerate}
+
+\textbf{Example:} P(On Time, Late, Very Late), start On Time = 0.5
+
+\begin{itemize}
+
+\item
+  Day 1, On Time: 0.5
+\item
+  On Time → Late arrow: 0.1
+\item
+  Late → Very Late arrow: 0.4
+\item
+  No moods, so no dotted arrows.
+\item
+  0.5 × 0.1 × 0.4 = \textbf{0.02}
+\end{itemize}
+
+\textbf{Example:} P(On Time, Happy), start On Time = 0.5
+
+\begin{itemize}
+
+\item
+  Day 1, On Time: 0.5
+\item
+  On Time → Happy (dotted): 0.9
+\item
+  0.5 × 0.9 = \textbf{0.45}
+\item
+  Why: of 100 days, 50 are On Time, and she's Happy on 90\% of those =
+  45 days.
+\end{itemize}
+
+\section{2. HMM: chance of a mood sequence (trains unknown), the forward
+algorithm}
+
+\textbf{You'll see:} ``P(Sad, Happy)'' with no trains given
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Make one row per train (OT, L, VL) and one column per day.
+\item
+  \textbf{Day 1 column:} for each train, start × chance of that day's
+  mood.
+\item
+  \textbf{Every next column:} for each train X:
+
+  \begin{enumerate}
+  \def\labelenumii{\alph{enumii}.}
+  
+  \item
+    For each train yesterday: yesterday's box × arrow from that train
+    \textbf{into} X.
+  \item
+    Add those three numbers.
+  \item
+    Multiply by X's chance of today's mood.
+  \end{enumerate}
+\item
+  Answer = add up the last column.
+\end{enumerate}
+
+\textbf{Example:} P(Sad, Happy), start OT 0.4, L 0.4, VL 0.2
+
+Day 1 (Sad):
+
+\begin{itemize}
+
+\item
+  OT: 0.4 × 0.1 = 0.04
+\item
+  L: 0.4 × 0.5 = 0.2
+\item
+  VL: 0.2 × 0.6 = 0.12
+\end{itemize}
+
+Day 2 (Happy), On Time box:
+
+\begin{itemize}
+
+\item
+  from OT: 0.04 × 0.8 = 0.032
+\item
+  from L: 0.2 × 0.4 = 0.08
+\item
+  from VL: 0.12 × 0.6 = 0.072
+\item
+  add: 0.184
+\item
+  × Happy given OT (0.9) = \textbf{0.1656}
+\end{itemize}
+
+Day 2, Late box: (0.04 × 0.1 + 0.2 × 0.2 + 0.12 × 0.3) = 0.08, × 0.5 =
+\textbf{0.04}
+
+Day 2, Very Late box: (0.04 × 0.1 + 0.2 × 0.4 + 0.12 × 0.1) = 0.096, ×
+0.4 = \textbf{0.0384}
+
+\textbf{Answer:} 0.1656 + 0.04 + 0.0384 = \textbf{0.244}
+
+\section{3. HMM: ``which trains most likely
+happened?''}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Write: \textbf{``Viterbi algorithm.''}
+\item
+  Explain: ``It finds the most likely sequence of hidden states given
+  the observations, using the same table as forward but keeping the
+  maximum instead of the sum.''
+\item
+  Only if they make you run it: do the forward table, but in step 3b
+  keep the \textbf{biggest} of the three instead of adding, and write
+  which yesterday train it came from. At the end, start at the biggest
+  box in the last column and follow the ``came from'' notes backward.
+\end{enumerate}
+
+\section{4. Markov: stable state (2
+states)}
+
+\textbf{You'll see:} ``long run'' or ``stable state''
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Let S = share of time in state 1, R = share in state 2.
+\item
+  Write: S × (chance 1→2) = R × (chance 2→1).
+\item
+  Write: S + R = 1.
+\item
+  Solve.
+\end{enumerate}
+
+\textbf{Example:} sun→rain 0.2, rain→sun 0.6
+
+\begin{itemize}
+
+\item
+  0.2S = 0.6R, so S = 3R
+\item
+  3R + R = 1, so R = 1/4, S = 3/4
+\item
+  \textbf{Sun 3/4, rain 1/4}
+\end{itemize}
+
+\section{5. Q-learning update}
+
+\textbf{You'll see:} ``what is the new Q'', or ``is Q
+positive/negative/zero''
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Write down 4 things:
+
+  \begin{itemize}
+  
+  \item
+    old = current Q(state, move). If not given, 0.
+  \item
+    r = the reward from this move.
+  \item
+    α (learning rate), γ (discount). If γ isn't given, use 1.
+  \item
+    best next = the biggest Q in the new state. If the new state was
+    never visited or the game ended, best next = \textbf{0}.
+  \end{itemize}
+\item
+  target = r + γ × best next
+\item
+  new = old + α × (target − old)
+\end{enumerate}
+
+\textbf{Example (prep doc Pacman):} ate a dot, new unexplored state
+
+\begin{itemize}
+
+\item
+  old = 0, r = positive (say +10), best next = 0
+\item
+  target = 10
+\item
+  new = 0 + α × (10 − 0) = 10α
+\item
+  \textbf{Positive.} Why: ``Q started at 0, the new state is unexplored
+  so its Q is 0, and the reward was positive, so Q = α·r \textgreater{}
+  0.''
+\end{itemize}
+
+\textbf{Example:} α = 0.5, old = 2, caught by ghost r = −500, game over
+
+\begin{itemize}
+
+\item
+  best next = 0 (game over)
+\item
+  target = −500
+\item
+  new = 2 + 0.5 × (−500 − 2) = 2 − 251 = \textbf{−249}
+\end{itemize}
+
+\textbf{Shortcut:} after the first step from all zeros, Q has the same
+sign as the reward.
+
+\section{6. ``Early in training, how likely is a random/bad
+move?''}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Say: ``With ε-greedy, the agent picks a random move with probability
+  ε, otherwise the best move.''
+\item
+  Say: ``ε starts near 1 and shrinks over training.''
+\item
+  Early answer: \textbf{very likely}, because ε ≈ 1 so almost every move
+  is random, and all Q values are still about 0.
+\item
+  Late answer: \textbf{unlikely}, because ε is small, so it almost
+  always picks the best move.
+\end{enumerate}
+
+\section{7. Design a reward function}
+
+Write all four:
+
+\begin{itemize}
+
+\item
+  \textbf{Big +} for the goal (Pacman: +500 clear level)
+\item
+  \textbf{Medium +} for progress (+10 per dot, +200 eat a ghost)
+\item
+  \textbf{Big −} for failure (−500 caught by a ghost)
+\item
+  \textbf{Small −} per step (−1, so it doesn't wander)
+\end{itemize}
+
+Add the reason: ``Progress rewards stay smaller than the goal so it
+doesn't just farm them.''
+
+\section{8. Perceptron: classify a
+point}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  score = w1 × x1 + w2 × x2 + b
+\item
+  score \textgreater{} 0 → \textbf{positive}. score ≤ 0 →
+  \textbf{negative}.
+\end{enumerate}
+
+\textbf{Example:} w = ⟨1, −1⟩, b = 0, point ⟨2, 3⟩: 1 × 2 + (−1) × 3 + 0
+= −1 → \textbf{negative}
+
+\section{9. Perceptron: does it
+update?}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Classify the point (procedure 8).
+\item
+  Compare with the real label. If they match, \textbf{no update}. Done.
+\item
+  If wrong and the real label is \textbf{+}: new w = w + point, new b =
+  b + 1.
+\item
+  If wrong and the real label is \textbf{−}: new w = w − point, new b =
+  b − 1.
+\end{enumerate}
+
+\textbf{Example:} ⟨2, 3⟩ is really positive, but it predicted negative,
+so it's wrong.
+
+\begin{itemize}
+
+\item
+  w = ⟨1, −1⟩ + ⟨2, 3⟩ = \textbf{⟨3, 2⟩}
+\item
+  b = 0 + 1 = \textbf{1}
+\end{itemize}
+
+\section{10. Perceptron: which dataset
+works?}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Ask yourself: can ONE straight line put all + on one side and all − on
+  the other?
+\item
+  Yes → it works (``linearly separable''). No (+ surrounded by −, or a
+  checkerboard/XOR pattern) → it can't.
+\item
+  Write: ``A perceptron can only draw one straight line.''
+\end{enumerate}
+
+\section{11. Neural network forward
+pass}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  For hidden unit 1: multiply each input by the weight on its arrow into
+  h1, then add (+ bias if given).
+\item
+  Apply ReLU: if negative → 0, if positive → keep it.
+\item
+  Repeat for h2, h3, and so on.
+\item
+  Output: multiply each hidden value by the weight on its arrow to the
+  output, then add.
+\item
+  Regression → that's the answer (no ReLU on the output).
+\end{enumerate}
+
+\textbf{Example:} x1 = 2, x2 = 3
+
+\begin{itemize}
+
+\item
+  h1 = 1×2 + 1×3 = 5 → ReLU → \textbf{5}
+\item
+  h2 = (−1)×2 + 2×3 = 4 → ReLU → \textbf{4}
+\item
+  output = 1×5 + (−1)×4 = \textbf{1}
+\end{itemize}
+
+\textbf{Example:} x1 = 1, x2 = −2
+
+\begin{itemize}
+
+\item
+  h1 = 1×1 + 1×(−2) = −1 → ReLU → \textbf{0}
+\item
+  h2 = (−1)×1 + 2×(−2) = −5 → ReLU → \textbf{0}
+\item
+  output = 1×0 + (−1)×0 = \textbf{0}
+\end{itemize}
+
+\section{12. Change the output layer}
+
+\begin{itemize}
+
+\item
+  \textbf{Regression (predict a number):} 1 output unit, no activation,
+  squared-error loss.
+\item
+  \textbf{Binary (yes/no):} 1 output unit with \textbf{sigmoid} (gives
+  0--1 = probability; say yes if ≥ 0.5), cross-entropy loss.
+\item
+  \textbf{Multiclass (k classes):} k output units with \textbf{softmax}
+  (probabilities that add to 1), cross-entropy loss.
+\end{itemize}
+
+\section{13. ReLU pros/cons (memorize)}
+
+\begin{itemize}
+
+\item
+  \textbf{Pros:} cheap to compute; no vanishing gradient, so deep nets
+  train fast; the standard choice.
+\item
+  \textbf{Cons:} ``dead'' units (if the input is always negative, the
+  output is 0 forever and it stops learning; leaky ReLU fixes this);
+  never outputs negatives.
+\end{itemize}
+
+\section{14. MDP: value of a state (one Bellman
+step)}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Pick one action.
+\item
+  For each place that action could land: chance × (reward + γ × that
+  place's value).
+\item
+  Add those. That's the action's total.
+\item
+  Repeat for every action. The state's value = the biggest total.
+\end{enumerate}
+
+\textbf{Example:} UP, γ = 0.9, reward −1 per move
+
+\begin{itemize}
+
+\item
+  0.8 to A (value 10): 0.8 × (−1 + 9) = 6.4
+\item
+  0.1 to B (value 0): 0.1 × (−1 + 0) = −0.1
+\item
+  0.1 into the wall, stays (value 2): 0.1 × (−1 + 1.8) = 0.08
+\item
+  total = \textbf{6.38}
+\end{itemize}
+
+\textbf{Value iteration:} start every value at 0, do this for every
+state each round using last round's values, and repeat until nothing
+changes.
+
+\section{15. Precision / recall}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  TP = the ones it called + that really are +.
+\item
+  Precision = TP ÷ (everything it called +)
+\item
+  Recall = TP ÷ (everything that really is +)
+\end{enumerate}
+
+\textbf{Example:} 50 spam; it flagged 40, and 30 of those were spam
+
+\begin{itemize}
+
+\item
+  Precision = 30/40 = \textbf{0.75}
+\item
+  Recall = 30/50 = \textbf{0.6}
+\end{itemize}
+
+\textbf{Which matters:}
+
+\begin{itemize}
+
+\item
+  False alarms are costly (spam filter hiding real mail) →
+  \textbf{precision}
+\item
+  Misses are costly (disease, fraud) → \textbf{recall}
+\end{itemize}
+
+\section{16. Overfitting / underfitting (short
+answer)}
+
+\begin{itemize}
+
+\item
+  \textbf{Overfit:} great on training data, bad on new data (memorized
+  it). Fix: more data, dropout, early stopping, smaller model.
+\item
+  \textbf{Underfit:} bad on both (too simple). Fix: bigger model, better
+  features, train longer.
+\item
+  \textbf{Why avoid:} the goal is to do well on data it has never seen.
+\end{itemize}
+
+\section{\texorpdfstring{17. ``How would you change it
+if\ldots{}''}{17. ``How would you change it if\ldots''}}
+
+\begin{itemize}
+
+\item
+  Can't see the state → HMM / POMDP (track probabilities of each state)
+\item
+  Don't know the transition odds or rewards → reinforcement learning
+\item
+  Too many states for a Q-table → a neural net predicts Q
+\item
+  Data can't be split by a line → add a hidden layer (neural net)
+\item
+  Images → CNN
+\item
+  Sequences → RNN; long-range memory → LSTM / attention
+\item
+  Little data → transfer learning
+\item
+  Overfitting → more data, dropout, early stopping
+\end{itemize}
+
+\textbf{Never leave a question blank.} Write the matching procedure's
+first step even if you're stuck.
+
+\end{multicols*}
+\end{document}
