@@ -1,6 +1,6 @@
 % CS 4100 final exam cheat sheet: one US Letter page, both sides.
-% Built around the Canvas final prep doc (topic list + practice problems) and the midterm's
-% question style: one scenario per question, with design / mechanism-at-a-moment / hand trace / "what if we change X" parts.
+% Plain-language version. Per topic: what it is in plain words, each common question type with steps,
+% and a word bank. Topics ordered by estimated exam weight.
 \documentclass[10pt]{article}
 \usepackage[letterpaper,top=0.25in,bottom=0.15in,left=0.15in,right=0.15in]{geometry}
 \usepackage[T1]{fontenc}
@@ -9,21 +9,20 @@
 \usepackage{multicol}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{enumitem}
-\usepackage{tabularx,booktabs,array}
+\usepackage{array}
 \usepackage{titlesec}
-\usepackage{adjustbox}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.6pt}
+\setlength{\parskip}{0.8pt}
 \setlength{\columnsep}{5pt}
 \setlength{\columnseprule}{0.3pt}
 \def\columnseprulecolor{\color{black!35}}
-\setlength{\tabcolsep}{1.8pt}
+\setlength{\tabcolsep}{2pt}
 \setlength{\fboxsep}{1.2pt}
 \renewcommand{\arraystretch}{0.95}
 
-\setlist{nosep,leftmargin=7pt,labelsep=2pt,itemsep=0pt,topsep=0pt,partopsep=0pt}
+\setlist{nosep,leftmargin=8pt,labelsep=2pt,itemsep=0pt,topsep=0pt,partopsep=0pt}
 \setlist[itemize]{label=\textbullet}
 \setlist[enumerate]{leftmargin=9pt}
 
@@ -33,299 +32,213 @@
 \newcommand{\secbox}[1]{\colorbox{hd}{\parbox{\dimexpr\columnwidth-2\fboxsep}{\strut#1}}}
 \titleformat{\section}{\color{white}\bfseries\normalsize}{}{0pt}{\secbox}
 \titlespacing*{\section}{0pt}{2pt}{1pt}
-\titleformat{\subsection}{\color{hd}\bfseries\small}{}{0pt}{}
-\titlespacing*{\subsection}{0pt}{1.5pt}{0pt}
 
 \newcommand{\ex}[1]{{\color{ex}\textbf{Ex:}} #1}
 \newcommand{\warn}[1]{{\color{wn}\textbf{!}~#1}}
 \newcommand{\kw}[1]{\textbf{#1}}
-% Yellow box = a prep-doc practice problem, solved step by step
-\newcommand{\prac}[1]{\par\noindent\colorbox{yellow!40}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright\textbf{Prep doc:} #1}}\par}
-% Blue box = how to answer a question type
-\newcommand{\how}[1]{\par\noindent\colorbox{hd!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright#1}}\par}
-% one-line formula, shrunk only if wider than the column
-\newcommand{\eq}[1]{\par\noindent\makebox[\linewidth]{\adjustbox{max width=\linewidth}{$#1$}}\par}
-\newcommand{\sgn}{\operatorname{sgn}}
-\newcommand{\relu}{\operatorname{ReLU}}
+% plain-words intro
+\newcommand{\plain}[1]{\par\noindent\colorbox{black!7}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright\textbf{In plain words:} #1}}\par}
+% question type + steps
+\newcommand{\q}[2]{\par\vspace{1pt}\noindent\colorbox{hd!12}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright{\color{hd}\textbf{Q: #1}}\\#2}}\par}
+% word bank
+\newcommand{\words}[1]{\par\noindent{\color{hd}\textbf{Words:}} #1\par}
 
 \begin{document}
-\fontsize{8.6}{9.45}\selectfont
+\fontsize{9.3}{10.2}\selectfont
 \raggedcolumns
 \begin{multicols*}{4}
 
-%==================== EXAM HABITS ====================
-\how{\textbf{How she grades (from the midterm).} Each question = one scenario with 3--4 parts: (1) \textbf{design} it (states/actions/rewards, features, architecture); (2) \textbf{what happens at a given moment, and why} (e.g.\ early in training); (3) \textbf{run it by hand}; (4) \textbf{how would you change it if \dots} (see the last section). ``Explain'' = no credit without a reason. Name the mechanism, then apply it to \emph{their} scenario. Define every count before dividing (midterm: words, not emails).}
+\noindent\colorbox{yellow!35}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright\textbf{Every answer:} name the idea $\to$ apply it to \emph{their} story $\to$ say \emph{why}. ``Explain'' = no points without a reason. Before dividing, say what you're counting.\\
+\textbf{P(A, B)} = chance A \emph{and} B both happen = multiply the pieces.}}
 
-%==================== MARKOV CHAINS ====================
-\section{1 \;Markov chains}
-\kw{Markov assumption}: the next state depends \emph{only} on the current state; transition probabilities never change over time.\\
-\kw{Parts}: states; transition matrix $A$, $A_{ij}=P(\text{next}=j\mid\text{now}=i)$, each \emph{row} sums to 1; start probabilities.
-\subsection{Probability of a sequence of states}
-\eq{P(s_1,\dots,s_n)=P(s_1)\,P(s_2|s_1)\cdots P(s_n|s_{n-1})}
-\ex{$P(\text{sun})=.4$, $P(\text{cloud}|\text{sun})=.2$, $P(\text{rain}|\text{cloud})=.4$: $P(\text{sun, cloud, rain})=.4\cdot.2\cdot.4=.032$.}
-\subsection{Probability of a state on a later day}
-Day 2: $P(\text{day}_2=j)=\sum_i P(\text{day}_1=i)\,P(j|i)$ (every way of arriving at $j$). Vectors: $\pi_{t+1}=\pi_tA$.\\
-Two steps from $i$ to $j$: $\sum_k P(k|i)P(j|k)$ (sum over the middle state $k$) $=(A^2)_{ij}$. $n$ steps: $(A^n)_{ij}$.
-\subsection{Stable (stationary) state}
-The distribution that stops changing: $\pi A=\pi$, $\sum\pi_i=1$.
-\begin{enumerate}
-\item For each state $j$: $\pi_j=\sum_i\pi_i\,P(j|i)$ (all flow \emph{into} $j$).
-\item Drop one equation (redundant), add $\pi_1+\dots+\pi_N=1$, solve, check.
-\end{enumerate}
-\kw{2 states}: $\pi_1P(1\!\to\!2)=\pi_2P(2\!\to\!1)$. \ex{$P(1\!\to\!2)=.1$, $P(2\!\to\!1)=.5$: $.1\pi_1=.5\pi_2\Rightarrow\pi=(5/6,1/6)$.}\\
-\ex{Train chain (sec.\ 2): VL $1/7$, L $1/7$, OT $5/7$. Check OT: $\frac17(.6)+\frac17(.4)+\frac57(.8)=\frac57$.}\\
-Long run every row of $A^n\to$ the stable state: the start doesn't matter, unless some state can't be reached (absorbing states, Gambler's Ruin).
-\subsection{Estimating probabilities from data (counting)}
-\eq{P(j|i)=\frac{\#\text{ times }i\text{ is followed by }j}{\#\text{ times }i\text{ is followed by anything}}}
-\ex{S S C S S R: from S there are 4 transitions (S, C, S, R) $\Rightarrow P(\text{S}|\text{S})=2/4$, $P(\text{C}|\text{S})=P(\text{R}|\text{S})=1/4$; $P(\text{S}|\text{C})=1/1$.}
-\warn{The last item has no ``next'', so it is not in the denominator.}\\
-Bigram language model is a Markov chain over words: $P(w|\text{prev})=\#(\text{prev }w)/\#(\text{prev})$. Unseen pair $\to0$: smoothing / interpolation / backoff.
-
-%==================== HMMs ====================
-\section{2 \;Hidden Markov models}
-Hidden states (can't see) each \kw{emit} an observation (can see). Parts: states, transition matrix, start probs, \kw{emission} probs $P(o|\text{state})$. Observation depends only on the current state.\\
-\kw{Design one}: hidden state = the thing you want to know but can't see (train lateness, part of speech); observation = what you see (mood, the word).\\
-\kw{Learn it by counting} (labeled data): transitions as in sec.~1; $P(o|i)=\dfrac{\#(\text{in }i\text{ and saw }o)}{\#(\text{in }i)}$.
-\subsection{Which algorithm answers which question}
+%==================== 1 HMM / MARKOV ====================
+\section{1 \;HMMs \& Markov chains ($\sim$20\%)}
+\plain{Something happens every day. \textbf{Markov} = tomorrow depends \emph{only} on today. \textbf{Hidden Markov model} = the real thing (the train) is hidden; you only see a clue (her mood).}
+\textbf{Reading the diagram}
 \begin{itemize}
-\item $P$(one given path of states, with/without observations) $\to$ just multiply (below).
-\item $P$(the observations), any states $\to$ \kw{Forward}.
-\item Most likely hidden states for the observations $\to$ \kw{Viterbi}.
+\item \kw{Solid arrow} A$\to$B labeled .1 = if today is A, 10\% chance tomorrow is B. A loop = stays the same.
+\item \kw{Dotted arrow} to a face, .9 = if the train is that state, 90\% chance of that mood.
+\item \kw{Start probability} = chance of each state on day 1 (given in the question).
+\item All solid arrows out of a circle add to 1. Same for its dotted arrows.
 \end{itemize}
-\subsection{The train/mood HMM (same as prep doc)}
 {\small\begin{tabular}{@{}l|ccc|cc@{}}
-today $\downarrow$ next $\to$ & VL & L & OT & Happy & Sad\\\hline
+from$\downarrow$ to$\to$ & VL & L & OT & Happy & Sad\\\hline
 Very Late & .1 & .3 & .6 & .4 & .6\\
 Late & .4 & .2 & .4 & .5 & .5\\
 On Time & .1 & .1 & .8 & .9 & .1
+\end{tabular}}
+
+\q{P(On Time, Happy) on day 1, start On Time = .5}{start $\times$ mood chance $=.5\times.9=\mathbf{.45}$.\\
+Why: 100 days $\to$ 50 On Time $\to$ 90\% of those Happy $=45$ days.}
+\q{P(On Time, Late, Very Late) (only states)}{start $\times$ each solid arrow, in order. \textbf{No moods asked $\to$ skip dotted arrows.}\\
+$.5\times.1\,(\text{OT}\to\text{L})\times.4\,(\text{L}\to\text{VL})=\mathbf{.02}$}
+\q{States AND moods given}{Multiply in story order: start, mood, arrow, mood, arrow, mood\dots\\
+\ex{Late\&Happy, Late\&Sad, start L=.4: $.4\times.5\times.2\times.5=.02$}}
+\q{``Saw her moods all week. Which days was the train on time?''}{Answer \textbf{Viterbi}: finds the most likely hidden states from what you saw.}
+\q{``How likely is this sequence of moods?'' (trains unknown) = Forward}{Table: one row per state, one column per day.
+\begin{enumerate}
+\item Day 1 box = start $\times$ that day's mood chance.
+\item Next day, box for state X = add up (each yesterday box $\times$ its arrow \emph{into} X), then $\times$ X's mood chance.
+\item Answer = add the last column.
+\end{enumerate}
+\ex{Sad, Happy; start OT .4, L .4, VL .2. Day 1: OT .04, L .2, VL .12. Day 2 OT $=(.04{\cdot}.8+.2{\cdot}.4+.12{\cdot}.6)\times.9=.1656$; L $=.04$; VL $=.0384$. Answer $=\mathbf{.244}$.}\\
+\textbf{Viterbi table}: same, but keep the \emph{biggest} term instead of adding, and note which yesterday state it came from. At the end start at the biggest last box and walk back. \ex{Happy, Sad, Happy $\to$ Late, Very Late, On Time.}}
+\q{``Chance of sunny on day 2?''}{Add every way to get there: P(sun day 1)$\times$P(sun$\to$sun) + P(cloud day 1)$\times$P(cloud$\to$sun) + \dots}
+\q{``Stable state'' / ``in the long run''}{The percentages that stop changing day to day.\\
+2 states: (share in A)$\times$(A$\to$B) $=$ (share in B)$\times$(B$\to$A), and shares add to 1.\\
+\ex{sun$\to$rain .2, rain$\to$sun .6: $.2S=.6R\Rightarrow S=3R\Rightarrow$ sun 3/4, rain 1/4.}\\
+3 states: for each state, its share $=$ sum of (each state's share $\times$ arrow into it); plus all add to 1. Train model: OT 5/7, L 1/7, VL 1/7.}
+\q{``Estimate the probabilities from this data''}{Count. P(A$\to$B) $=$ times A is followed by B $\div$ times A is followed by anything (the last day has no ``next'').\\
+P(mood $|$ state) $=$ days with that state and mood $\div$ days with that state.}
+\words{\kw{hidden state} = what you want to know but can't see. \kw{observation / emission} = what you see. \kw{transition} = today$\to$tomorrow chance. \kw{forward} = how likely the observations are. \kw{Viterbi} = most likely hidden states. Both are fast because they reuse yesterday's column instead of trying every path.}
+
+%==================== 2 RL ====================
+\section{2 \;Reinforcement learning ($\sim$20\%)}
+\plain{The agent learns by trial and error. It tries a move, gets a reward (+ good, $-$ bad), and over many games learns which moves pay off. Nobody tells it the right move.}
+\q{Why RL instead of supervised learning? (Pacman)}{Supervised needs a labeled ``correct move'' for every game state; nobody has that. RL only needs the score: it plays itself many times and can find strategies better than any human example. Good for games, robots, driving.}
+\q{Design a reward function / an RL problem}{\textbf{States} = what it needs to know (positions, what it sees). \textbf{Actions} = its moves. \textbf{Rewards}: big $+$ for the goal, big $-$ for failing, small $-$ every step (so it hurries), maybe small $+$ for progress.\\
+\ex{Pacman: $+10$ dot, $+200$ eat ghost, $+500$ clear level, $-500$ caught, $-1$ per step.}\\
+\warn{Progress rewards must be smaller than the real goal, or it farms them instead of winning.}}
+\q{Q-learning update (calculate the new Q)}{$Q$(state, move) = how good that move is there (total future reward). All start at 0.
+\begin{enumerate}
+\item old $=$ current $Q$(state, move).
+\item best next $=$ biggest $Q$ in the new state. Never-seen state or game over $\to0$.
+\item target $=$ reward $+\gamma\times$ best next.
+\item new $=$ old $+\ \alpha\times$(target $-$ old). (Move $\alpha$ of the way to the target.)
+\end{enumerate}
+\ex{eats dot $r=+10$, new state, $\alpha=.1$: target 10, new $=0+.1(10-0)=1$ $\to$ \textbf{positive}.}\\
+\ex{$\alpha=.5$, old 2, caught $r=-500$, game over: target $-500$; new $=2+.5(-502)=-249$.}\\
+Sign question after one step: everything starts at 0, so $Q$ gets the \emph{same sign as the reward}.}
+\q{``Early in training, how likely is a random / bad-looking move?''}{\textbf{$\varepsilon$-greedy}: with chance $\varepsilon$ pick a random move (\kw{explore}), otherwise the best known move (\kw{exploit}). $\varepsilon$ starts near 1 and shrinks.\\
+Early: \textbf{very likely} random ($\varepsilon\approx1$), and all $Q\approx0$ so ``best'' means little. Late: $\varepsilon$ small, mostly the best move.\\
+Shrink $\varepsilon$ too fast $\to$ it locks onto a bad move it never retests.}
+\q{Q-learning vs SARSA (off- vs on-policy)}{Q-learning's target uses the \emph{best} next move: assumes it plays perfectly later (\kw{off-policy}). SARSA uses the move it \emph{actually} takes next, random ones included (\kw{on-policy}). Use SARSA when exploring is risky or it can't always do the best move.}
+\q{Monte Carlo vs Q-learning}{Monte Carlo waits until the game ends, then averages the total reward. Q-learning updates after \emph{every} step (learns mid-game, no waiting).}
+\q{Model-based vs model-free vs policy search}{\textbf{Model-based}: learn where each move leads by counting (e.g.\ pressed A 115 times, game ended 4 $\to$ 4/115), then plan. \textbf{Model-free} (Q-learning): skip the odds, learn how good each move is. \textbf{Policy search}: directly tune the rule for choosing moves.}
+\q{Downsides of a Q-table}{One box per (state, move): far too many for big games; learns nothing about new states even if they look like known ones; every box needs many visits. Fix: a neural net predicts Q.}
+\words{\kw{policy} = rule: which move in each state. \kw{utility} = total future reward expected. \kw{$\gamma$ (discount)} = how much future rewards count (low = care about now). \kw{$\alpha$ (learning rate)} = how far each update moves. \kw{sparse rewards} = almost always 0, slow learning $\to$ \kw{reward shaping} = add small progress rewards.}
+
+%==================== 3 NN ====================
+\section{3 \;Neural networks ($\sim$15\%)}
+\plain{Layers of perceptrons with an \kw{activation} (a squish) between them. That squish lets it draw curvy boundaries; without it the whole net is just one straight line.}
+\q{Forward pass (compute the output)}{
+\begin{enumerate}
+\item Each hidden unit: multiply each input by the weight on its arrow, add them ($+$ bias).
+\item Apply the activation. \textbf{ReLU: negative $\to0$, positive stays.}
+\item Output: multiply each hidden value by its arrow weight, add. Regression: no activation on the output.
+\end{enumerate}
+\ex{$x_1{=}2,x_2{=}3$: $h_1=$ReLU$(1{\cdot}2+1{\cdot}3)=5$; $h_2=$ReLU$(-1{\cdot}2+2{\cdot}3)=4$; out $=1{\cdot}5-1{\cdot}4=\mathbf1$.}}
+\q{ReLU: pros and cons}{\textbf{Pros}: cheap; doesn't shrink the learning signal (no vanishing gradient), so deep nets train fast; the standard choice.\\
+\textbf{Cons}: a unit whose input is always negative outputs 0 forever and stops learning (``dead''; fix: leaky ReLU); never outputs negatives.}
+\q{Change the output layer for a problem type}{
+\textbf{Regression} (a number): 1 unit, no activation, squared-error loss.\\
+\textbf{Binary} (yes/no): 1 unit with \textbf{sigmoid} (gives 0--1 = probability; say yes if $\ge.5$), cross-entropy loss.\\
+\textbf{Multiclass} ($k$ classes): $k$ units with \textbf{softmax} (probabilities adding to 1), cross-entropy loss.}
+\q{When to use a neural net?}{Lots of data and complicated patterns. Not when data is small or you must explain each decision.}
+\textbf{Activations}: \kw{ReLU} = max(0, x), hidden layers. \kw{sigmoid} = squash to 0--1, binary output. \kw{tanh} = squash to $-1$--1, RNNs. \kw{softmax} = turn scores into probabilities adding to 1, multiclass output. \kw{sign} = $\pm1$, perceptron only.\\
+\textbf{Backprop (idea only)}: after a guess, measure the error, work backward to see how much each weight caused it, nudge every weight to reduce it (gradient descent). No math on the exam.
+\words{\kw{architecture} = how many layers, units per layer, which activations. \kw{epoch} = one pass over the data. \kw{minibatch} = update after a small group (e.g.\ 64): faster than all data, steadier than one point. \kw{dropout} = randomly switch off units while training so it can't memorize (less overfitting). \kw{early stopping} = stop when validation error starts rising. \kw{vanishing gradient} = learning signal shrinks through many layers (sigmoid/tanh), ReLU fixes. \kw{transfer learning} = little data: take a net trained on a big task, swap in a new output layer, train on your data.}
+
+%==================== 4 PERCEPTRON ====================
+\section{4 \;Perceptron ($\sim$10\%)}
+\plain{Draws \emph{one straight line}: points on one side are $+$, the other side $-$.}
+\q{Classify a point}{score $=w_1x_1+w_2x_2+b$. Positive $\to+$. Negative \emph{or 0} $\to-$.\\
+\ex{$w=\langle1,-1\rangle,b=0$, point $\langle2,3\rangle$: $2-3=-1\to$ \textbf{negative}.}}
+\q{Does it update? New weights?}{Right $\to$ no change. Wrong:\\
+point is $+$: weights \textbf{add} the point, $b+1$. Point is $-$: weights \textbf{subtract} the point, $b-1$.\\
+\ex{$\langle2,3\rangle$ is really $+$: wrong, so $w=\langle1,-1\rangle+\langle2,3\rangle=\langle3,2\rangle$, $b=1$.}}
+\q{Which dataset can it classify?}{Only if \textbf{one straight line} separates all $+$ from all $-$ (\kw{linearly separable}). $+$ surrounded by $-$, or XOR $\to$ impossible. Fix: neural net with a hidden layer.}
+
+%==================== 5 ML BASICS ====================
+\section{5 \;ML basics ($\sim$10\%)}
+\textbf{Problem types}: \kw{classification} = pick a label (spam?); \kw{regression} = predict a number (price); \kw{generation} = make new data (text, images). \kw{Supervised} = has answers (labels); \kw{unsupervised} = no labels, find groups.
+\q{Overfitting vs underfitting (and why avoid)}{\textbf{Overfit}: memorized the training data, including noise. Great on training, bad on new data. Fix: more data, dropout, early stopping, smaller model.\\
+\textbf{Underfit}: too simple. Bad on training \emph{and} new data. Fix: bigger model, better features, train longer.\\
+Why avoid: the point is to work on data it has never seen.}
+\q{Train / validation / test}{\textbf{Train}: learns from it. \textbf{Validation}: pick settings (hyperparameters), decide when to stop. \textbf{Test} ($\sim$20\%): touch once at the very end for an honest score. Tuning on test $\to$ fake-good score.}
+\q{Make a feature vector}{One number per property. Category with $n$ options $\to$ $n$ yes/no (0/1) columns (\kw{one-hot}): eye color $\to$ isBlue, isBrown, isGreen. Text $\to$ word counts. Image $\to$ pixel values. Scale everything to 0--1.}
+\q{Precision / recall / accuracy}{\textbf{Precision} = true $+$ $\div$ everything you called $+$. When it says yes, is it right?\\
+\textbf{Recall} = true $+$ $\div$ all real $+$. Did it find them all?\\
+\textbf{Accuracy} $=$ correct $\div$ all. Misleading when one class is rare (always guessing ``no'' looks great).\\
+\ex{50 spam; flagged 40, 30 really spam: precision $30/40=.75$, recall $30/50=.6$.}\\
+False alarms costly (spam filter hiding real mail) $\to$ precision. Misses costly (disease, fraud) $\to$ recall.}
+\words{\kw{hyperparameter} = a setting you choose before training (learning rate, layers, $\varepsilon$), not learned. \kw{loss function} = one number for how wrong it is; training shrinks it. \kw{interpretability} = can a human see \emph{why} it decided? Perceptron weights yes; deep nets no (``black box''). \kw{parametric} = defined by a fixed set of learned weights (linear, NN); \kw{non-parametric} = not (decision trees, nearest neighbor).}
+
+%==================== 6 MDP ====================
+\section{6 \;MDPs \& value iteration ($\sim$10\%)}
+\plain{Like RL, but you already \emph{know} the odds and rewards, so you calculate the best plan instead of trial and error. Moves can fail (e.g.\ 80\% go where you meant, 10\% slip each side).}
+\q{Value of a state (one Bellman step)}{
+\begin{enumerate}
+\item For each action: for each place you could land, chance $\times$ (reward $+\ \gamma\times$ that place's value). Add these up.
+\item State's value $=$ the biggest action total. Best action $=$ that one.
+\end{enumerate}
+\ex{UP, $\gamma=.9$, reward $-1$: .8 to A (value 10), .1 to B (0), .1 hit wall, stay (value 2): $.8(-1+9)+.1(-1+0)+.1(-1+1.8)=\mathbf{6.38}$.}}
+\q{Value iteration}{Start every value at 0. Each round, redo the step above for every state using \emph{last round's} values. Repeat until nothing changes. Early rounds: only states near rewards have nonzero values.}
+\q{``Is it worth continuing?'' (dice game)}{STOP $=+10$. STAY $=+4$, then 2/3 chance to play again: STAY $=4+\frac23U$. If you always stay: $U=4+\frac23U\Rightarrow U=12>10$ $\to$ stay.}
+\words{\kw{policy} = which action in each state. \kw{utility / value} = expected total future reward. \kw{$\gamma$} = discount. \kw{POMDP} = the agent can't see which state it's in; keeps a \kw{belief} (\% chance of each state) and updates it with sensor readings. Harder because beliefs are continuous.}
+
+%==================== 7 GRADIENT DESCENT ====================
+\section{7 \;Linear regression \& gradient descent}
+\plain{Fit a line $y=w_0+w_1x$. \kw{Gradient descent}: walk downhill on the error in small steps until it stops dropping.}
+\q{One gradient descent step}{
+\begin{enumerate}
+\item For each point: error $=$ prediction $-$ true value.
+\item For each weight: add up error $\times$ that feature ($\times1$ for $w_0$).
+\item New weight $=$ old $-$ learning rate $\times$ that sum.
+\end{enumerate}
+\ex{points $(1,2),(2,3)$, $w=0$, rate .1: errors $-2,-3$. $w_0$: $-5\to0+.5=.5$. $w_1$: $-2{\cdot}1-3{\cdot}2=-8\to.8$.}}
+\textbf{Learning rate}: too big $\to$ overshoots, error goes up. Too small $\to$ very slow.\\
+\textbf{Batch} = use all points per step (accurate, slow). \textbf{Stochastic} = one point per step (fast, jumpy). \textbf{Minibatch} = small groups (standard for NNs).
+
+%==================== 8 CNN ====================
+\section{8 \;CNNs ($\sim$5--10\%)}
+\plain{Neural nets for \emph{images} (or anything grid-like). A small \kw{filter} slides over the image looking for one pattern (an edge, a curve) everywhere.}
+\q{Compute a convolution}{At each spot: multiply the filter by the patch under it, add, (+bias, ReLU). Move by the \kw{stride}. Each spot = one number of the \kw{feature map}.\\
+\ex{image $\begin{bmatrix}1&0&2\\3&1&0\\0&2&1\end{bmatrix}$, filter $\begin{bmatrix}1&0\\0&1\end{bmatrix}$: top-left $1{\cdot}1+0+0+1{\cdot}1=2$; all: $\begin{bmatrix}2&0\\5&2\end{bmatrix}$. \kw{Max pool} 2$\times$2 $\to5$.}}
+\textbf{Why not a normal net}: too many weights for big images; ignores which pixels are neighbors. \textbf{Parameter sharing}: same filter everywhere $\to$ few weights, finds the pattern anywhere.\\
+\textbf{Pooling}: shrink each 2$\times$2 patch to one number (max). No weights. Less overfitting.\\
+\textbf{Hyperparameters}: filter size (3$\times$3), stride (1), number of filters (depth), zero-padding (0 border so edges count).\\
+\textbf{Architecture}: image $\to$ [conv $\to$ ReLU $\to$ pool] repeated $\to$ fully connected layer $\to$ output.
+
+%==================== 9 SEQUENCES ====================
+\section{9 \;RNN, LSTM, attention ($\sim$5--10\%)}
+\textbf{RNN}: for sequences where order matters (text, audio, stock prices), any length. Each step takes the new input \emph{plus its own memory of the previous step}. Same weights every step.\\
+\textbf{Problem}: forgets things from far back (``grew up in France \dots speaks \_\_'').\\
+\textbf{LSTM}: RNN plus a memory cell and 3 gates (0--1 dials): \kw{forget} (how much old memory to keep), \kw{input} (how much new info to save), \kw{output} (how much memory to use now).\\
+\textbf{Trade-off}: LSTM remembers long-range context but has $\sim$4$\times$ the weights, slower to train. RNN is smaller/faster, fine for short context.\\
+\textbf{Setups}: one output per step (tag each word); one output at the end (sentiment); \kw{encoder-decoder} when input and output lengths differ (translation).\\
+\textbf{Attention}: at each output step, look back at \emph{all} input steps and focus on the most relevant ones (instead of squeezing everything into one memory vector). \kw{Self-attention}: each word looks at the other words in its own sentence. \kw{Transformer} = built on self-attention; runs all steps in parallel; behind GPT.
+
+%==================== 10 WHAT IF ====================
+\section{10 \;``How would you change it if \dots''}
+\begin{itemize}
+\item Can't see the true state $\to$ HMM / POMDP (track probabilities).
+\item Odds/rewards unknown $\to$ RL instead of value iteration.
+\item Too many states for a Q-table $\to$ neural net predicts Q.
+\item Exploring is risky $\to$ SARSA. Rewards too rare $\to$ reward shaping.
+\item Not separable by a line $\to$ add a hidden layer.
+\item Yes/no $\to$ many classes: $k$ softmax outputs. $\to$ a number: 1 output, no activation.
+\item Images $\to$ CNN. Sequences $\to$ RNN; long-range $\to$ LSTM / attention.
+\item Little data $\to$ transfer learning. Overfitting $\to$ more data, dropout, early stopping.
+\end{itemize}
+
+%==================== EXTRA HMM TABLES ====================
+\section{11 \;HMM worked tables (Happy, Sad, Happy)}
+Start OT .4, L .4, VL .2. Each box built from the column before it (sec.~1 steps).\\
+{\footnotesize\begin{tabular}{@{}l|ccc@{}}
+\textbf{Forward} & Happy & Sad & Happy\\\hline
+On Time & .36 & .0416 & .0881\\
+Late & .20 & .0500 & .0182\\
+Very Late & .08 & .0744 & .0126
 \end{tabular}}\\
-Lecture start probs: OT .4, L .4, VL .2. Diagram: an arrow from A to B labeled $p$ means $P(B|A)=p$; dashed arrows to faces are emissions.
-\how{\textbf{Multiplying along one path}
-\begin{enumerate}
-\item Day 1: start prob of $s_1$ ($\times$ emission $P(o_1|s_1)$ if a mood is given).
-\item Each next day: $\times\,P(s_t|s_{t-1})$ (row $s_{t-1}$, column $s_t$) ($\times\,P(o_t|s_t)$ if given).
-\item States only? Skip every emission.
-\end{enumerate}
-\eq{P(s_1)P(o_1|s_1)\cdot P(s_2|s_1)P(o_2|s_2)\cdots}}
-\prac{start $P(\text{OT})=.5$.\\
-$P(\text{OT, Happy})=P(\text{OT})P(\text{H}|\text{OT})=.5\cdot.9=\mathbf{.45}$.\\
-$P(\text{OT, L, VL})=P(\text{OT})\,P(\text{L}|\text{OT})\,P(\text{VL}|\text{L})=.5\cdot.1\cdot.4=\mathbf{.02}$.\\
-Moods for a week, which days on time? \textbf{Viterbi}: most likely hidden-state sequence (forward only gives $P$(moods)).}
-\subsection{Forward algorithm (sum)}
-\begin{enumerate}
-\item Column 1: $\alpha_1(i)=P(i)\,P(o_1|i)$ for every state.
-\item Next column, each state $i$: multiply each previous $\alpha(j)$ by $P(i|j)$, \textbf{add} them, then $\times P(o_t|i)$.
-\item Answer $=$ sum of the last column.
-\end{enumerate}
-\subsection{Viterbi (max + backpointers)}
-Same, but take the \textbf{max} instead of the sum and note which $j$ won (backpointer). End: largest value in the last column, follow backpointers back.
-\subsection{Worked trellis: Happy, Sad, Happy}
-{\small\begin{tabular}{@{}l|ccc@{}}
-\textbf{Forward} & H & S & H\\\hline
-OT & .36 & .0416 & .0881\\
-L & .20 & .0500 & .0182\\
-VL & .08 & .0744 & .0126
+Answer: $.0881+.0182+.0126=\mathbf{.119}$.\\
+{\footnotesize\begin{tabular}{@{}l|ccc@{}}
+\textbf{Viterbi} & Happy & Sad & Happy\\\hline
+On Time & .36 & .0288 (OT) & .0259 (VL)\\
+Late & .20 & .0200 (L) & .0072 (VL)\\
+Very Late & .08 & .0480 (L) & .0032 (L)
 \end{tabular}}\\
-$\alpha_2(\text{OT})=.1\,(.36\cdot.8+.2\cdot.4+.08\cdot.6)=.0416$. $P(\text{H,S,H})=\mathbf{.119}$.\\[1pt]
-{\small\begin{tabular}{@{}l|ccc@{}}
-\textbf{Viterbi} & H & S & H\\\hline
-OT & .36 & .0288 $\leftarrow$OT & .0259 $\leftarrow$VL\\
-L & .20 & .0200 $\leftarrow$L & .0072 $\leftarrow$VL\\
-VL & .08 & .0480 $\leftarrow$L & .0032 $\leftarrow$L
-\end{tabular}}\\
-$v_2(\text{OT})=.1\cdot\max(.36\cdot.8,\,.2\cdot.4,\,.08\cdot.6)=.0288$ (from OT). Best end OT $\to$ VL $\to$ L: \textbf{path L, VL, OT}.\\
-Why DP: $N^2T$ work instead of all $N^T$ paths.
-
-%==================== MDPs ====================
-\section{3 \;Markov decision processes}
-\kw{MDP}: states, start state, actions, \kw{transitions} $P(s'|s,a)$ (actions can fail), \kw{rewards} $R(s,a,s')$, discount $\gamma\in[0,1]$ (lower = care more about now).\\
-\kw{Policy} $\pi(s)$: action to take in each state. \kw{Utility} $U(s)$: expected total discounted reward from $s$ on. Goal: the policy with max utility.
-\subsection{Bellman equation}
-\eq{U(s)=\max_a\sum_{s'}P(s'|s,a)\,[R(s,a,s')+\gamma\,U(s')]}
-For each action: average over where you might land of (reward $+\gamma\cdot$utility there); take the best action. Terminal: $U=0$.
-\subsection{Value iteration}
-\begin{enumerate}
-\item $U_0(s)=0$ for all states.
-\item New round: recompute every state with Bellman using the \emph{previous round's} values.
-\item Stop when nothing changes. Policy = the action that gave the max.
-\end{enumerate}
-\warn{After $k$ rounds, $U_k$ only ``sees'' rewards within $k$ steps, so early utilities are 0 far from rewards.}\\
-\warn{Slip model: .8 intended, .1 each perpendicular. UP $=.8[R+\gamma U(\text{up})]+.1[R+\gamma U(\text{left})]+.1[R+\gamma U(\text{right})]$. Wall: stay put.}\\
-\ex{Dice, $\gamma=1$. STOP: $+10$, end. STAY: $+4$, then 1/3 end, 2/3 play on. STAY $=\frac13(4)+\frac23(4+U)=4+\frac23U$. $U_1=\max(10,4)=10$, $U_2=\max(10,10.67)=10.67$, $U_3=11.11,\dots\to12$. Always STAY: $U=4+\frac23U\Rightarrow12>10$: STAY.}\\
-\kw{Policy iteration}: fix a policy, solve its utilities (no max: linear equations), switch each state to its best action, repeat.
-\subsection{POMDPs (can't see the state)}
-Sensor model $P(o|s)$. Track a \kw{belief state} $b$ = probability of each state: $b(s)\propto P(o|s)P(s)$, normalize to sum 1. Next step: $b'(s')\propto P(o|s')\sum_sP(s'|s,a)b(s)$. Policy maps beliefs $\to$ actions; belief space is continuous, so much harder.
-
-%==================== RL ====================
-\section{4 \;Reinforcement learning}
-Like an MDP, but transitions and rewards are \emph{unknown}: the agent learns by acting and getting occasional rewards.\\
-\kw{Best suited}: sequential decisions where you can define a reward and simulate many episodes, but nobody can label the right action per state (games, robots, driving).
-\how{\textbf{Design an RL problem}: \textbf{states} = what the agent must know to decide (positions, what it sees); \textbf{actions} = its moves; \textbf{rewards} = $+$ big for the goal, $-$ big for failure, small $-$ per step to hurry it, maybe small $+$ for progress; \textbf{episode end} = goal/failure/step limit.}
-\prac{\textbf{RL vs supervised for Pacman}: supervised needs a labeled ``correct move'' for every game state, which doesn't exist; RL only needs the score, plays itself many times, and can find strategies better than any labels.\\
-\textbf{Rewards}: $+10$ dot, $+50$ power pellet, $+200$ eat ghost, $+500$ clear level; $-500$ caught by ghost, $-1$ per step.\\
-\textbf{Q after one step}: plug in: $Q=0+\alpha[r+\gamma\max Q(s',\cdot)-0]$; $r>0$ (dot), new state so $\max Q(s',\cdot)=0$ $\Rightarrow Q=\alpha r$: \textbf{positive}.}
-\subsection{Three kinds}
-\begin{itemize}
-\item \kw{Model-based}: count to learn $P(s'|s,a)=\#(s,a\to s')/\#(s,a)$ and average $R$, then solve the MDP. \ex{A pressed 115 times, ended 4: $P(\text{end}|A)=4/115$.} Re-solving is slow with many states.
-\item \kw{Utility-based / model-free}: learn $Q(s,a)$ = expected total reward taking $a$ in $s$; no model. $U(s)=\max_aQ(s,a)$.
-\item \kw{Policy search}: tune policy parameters directly after each episode; best with little randomness.
-\end{itemize}
-\subsection{Monte Carlo vs Q-learning}
-\kw{Model-free Monte Carlo}: after a \emph{whole} episode, $Q(s,a)$ = (discounted) sum of rewards after the \emph{first} time $(s,a)$ appears; average over episodes. \ex{returns 94, 96, 100, $-100$, 95 $\Rightarrow Q=57$.}\\
-\kw{Q-learning} (temporal difference) updates after \emph{every} step:
-\eq{Q(s,a)\leftarrow Q(s,a)+\alpha\,[\,\text{target}-Q(s,a)\,]}
-\eq{\text{target}=r+\gamma\max_{a'}Q(s',a')}
-\begin{enumerate}
-\item Read $r$, the old $Q(s,a)$, and all $Q(s',\cdot)$ from the table. Terminal or unseen $s'$: max $=0$.
-\item Target $=r+\gamma\max Q(s',\cdot)$. Move $Q(s,a)$ fraction $\alpha$ toward it.
-\end{enumerate}
-\ex{$\alpha=.1,\gamma=1$, all 0, $r=-1$: $Q=0+.1(-1+0-0)=-.1$. Again: $-.1+.1(-1+\max(-.1,0)+.1)=-.19$.}
-\subsection{SARSA = on-policy, Q-learning = off-policy}
-SARSA: same update, but \eq{\text{target}=r+\gamma\,Q(s',a')}
-$a'$ = the action actually taken next (not the max). Q-learning assumes perfect play from $s'$; SARSA learns the value of the policy really being followed (including exploration). Use SARSA when the agent can't always do what's optimal (limited actions, risky exploration).
-\subsection{Exploration vs exploitation}
-\kw{$\varepsilon$-greedy}: probability $\varepsilon$ random move (explore), else best-$Q$ move (exploit). Start $\varepsilon=1$, multiply by a decay (.9--.999) each update/episode down to a floor (.1).
-\how{\textbf{``Early in training, how likely is X?''} $\varepsilon\approx1$: nearly every move random, so a bad-looking move is \emph{very likely}. All $Q\approx0$, so greedy choices mean little. Late: $\varepsilon$ small, mostly the best move. Decay too fast $\Rightarrow$ locks in a bad action (dice game stuck on STOP). Learning rate $\alpha$: higher early / for rarely seen pairs.}
-\subsection{Shaping rewards}
-\kw{Sparse} rewards (mostly 0, like chess) $\Rightarrow$ very slow learning: add \kw{pseudorewards} for progress (capture a piece), \emph{smaller} than real rewards or it farms them. Potential-based: $R'=R+\gamma\Phi(s')-\Phi(s)$. Small per-step penalty stops wandering; too big and it dives into a bad exit. Expect trial and error.
-\subsection{Disadvantages of Q-tables}
-One entry per (state, action): huge for big/continuous state spaces; \emph{no generalization} to similar unseen states; each pair needs many visits (slow). Fix: approximate $Q$ with a neural net.
-
-%==================== PERCEPTRON ====================
-\section{5 \;Perceptron}
-Labels $\pm1$. Predict $\sgn(\mathbf w\cdot\mathbf x+b)$; a score of exactly 0 counts as \emph{negative}.
-\begin{enumerate}
-\item Score $=\mathbf w\cdot\mathbf x+b$ ($w_1x_1+w_2x_2+b$). Sign = prediction.
-\item Correct: nothing. Wrong: $\mathbf w\leftarrow\mathbf w+y\mathbf x$, $b\leftarrow b+y$ (positive point: add $\mathbf x$, $b{+}1$; negative: subtract $\mathbf x$, $b{-}1$).
-\item Loop over the data repeatedly, shuffled.
-\end{enumerate}
-\prac{$\mathbf w=\langle1,-1\rangle,b=0$, $\langle2,3\rangle$: $2-3+0=-1\Rightarrow$ \textbf{negative}. If it's really positive: wrong, so \textbf{update}: $\mathbf w=\langle1,-1\rangle+\langle2,3\rangle=\mathbf{\langle3,2\rangle}$, $b=\mathbf1$ (check: $6+6+1>0$).}
-A perceptron is \emph{one straight line} $w_1x_1+w_2x_2+b=0$: only \kw{linearly separable} data (can't do XOR; never converges otherwise).
-\prac{\textbf{Which dataset?} The one a single line splits (left: + bottom-left, $-$ top-right). The other has + surrounded by $-$: no line works.}
-Interpretable: big $+$ weight = feature points to $+$ (if features are scaled).
-
-%==================== NN FORWARD ====================
-\section{6 \;Neural network forward pass}
-\begin{enumerate}
-\item Each hidden unit: $z=$ (each input $\times$ its arrow weight, summed) $+$ bias; $h=$ activation$(z)$.
-\item Output: $\sum$ (each $h\times$ its weight) $+$ bias, then output activation (\emph{none} for regression).
-\end{enumerate}
-\prac{ReLU, biases 0, $x_1=2,x_2=3$: $h_1=\relu(1\cdot2+1\cdot3)=5$; $h_2=\relu(-1\cdot2+2\cdot3)=4$; out $=1\cdot5-1\cdot4=\mathbf1$.\\
-\textbf{ReLU pros}: cheap; gradient 1 when firing, so no vanishing gradient, deep nets train fast. \textbf{Cons}: ``dead'' units (always negative input $\to$ output and gradient 0, never updates; fix leaky ReLU); outputs never negative (not mean 0).\\
-\textbf{Binary classification}: output = \textbf{one sigmoid unit} (probability of $+$, predict $+$ if $\ge.5$), train with \textbf{cross-entropy} loss.}
-\warn{$\relu(z)=\max(0,z)$: negative $z$ becomes 0 before it goes on.}
-\subsection{Output layer and loss by problem}
-\begin{itemize}
-\item \kw{Regression}: 1 unit per value, \emph{no} activation; squared loss $\frac12(y-\hat y)^2$.
-\item \kw{Binary}: 1 sigmoid unit; cross-entropy.
-\item \kw{Multiclass} ($k$): $k$ softmax units, one-hot labels; cross-entropy $-\sum_ky_k\log p_k$.
-\end{itemize}
-
-%==================== ML BASICS ====================
-\section{7 \;ML basics}
-\kw{Supervised}: labeled examples. \kw{Unsupervised}: no labels, find structure (clusters, word vectors). \kw{Classification}: discrete label. \kw{Regression}: number. \kw{Generation}: new data like the training data (text, speech, images).
-\how{\textbf{Design an ML solution}: problem type $\to$ label $\to$ features (one per measurable property; categorical with $n$ values $\to n$ one-hot 0/1 features; text $\to$ word counts; image $\to$ pixels; scale to 0--1) $\to$ model $\to$ output layer + loss $\to$ train/val/test split $\to$ metric.}
-\ex{eye color $\to$ hasBlue, hasBrown, hasGreen, \dots}
-\subsection{Train / validation / test}
-\kw{Train}: learn weights. \kw{Validation}: choose hyperparameters, early stopping, which algorithm. \kw{Test} ($\sim$20\%): untouched until the end; estimates performance on new data. Never tune on test.\\
-\kw{Hyperparameter}: chosen before training, not learned (layers, units, learning rate, $\varepsilon$, batch size, dropout). Tune by \kw{grid search} on validation loss.\\
-\kw{Loss function}: one number for how wrong the predictions are; training minimizes it.
-\subsection{Underfitting vs overfitting}
-\begin{itemize}
-\item \kw{Underfit} = high \kw{bias}: too simple, bad on train \emph{and} test. Fix: bigger model, better features, train longer.
-\item \kw{Overfit} = high \kw{variance}: memorizes training noise; good train, bad test (val loss rises while train loss falls). Fix: more data, early stopping, dropout, smaller model.
-\item Avoid both: the goal is accuracy on \emph{new} data.
-\end{itemize}
-\subsection{Evaluation}
-Precision $=\frac{TP}{TP+FP}$ (of predicted $+$, how many really $+$; few false alarms).\\
-Recall $=\frac{TP}{TP+FN}$ (of real $+$, how many found; few misses). Accuracy $=\frac{\text{correct}}{\text{all}}$.\\
-\ex{90 neg, 10 pos. Say ``neg'' except 1 correct pos: accuracy 91\%, precision 1, recall .1. Get 80/90 neg, 9/10 pos: accuracy 89\%, precision $9/19\approx.47$, recall .9.} Accuracy misleads with imbalanced classes.\\
-\kw{Which matters?} False alarms costly (spam filter deleting real mail) $\to$ precision. Misses costly (disease screening, fraud) $\to$ recall.\\
-\kw{Interpretability}: can a human see \emph{why} it predicts that? Linear/perceptron weights: yes. Deep nets: black box. Trade-off with performance.
-
-%==================== GRADIENT DESCENT ====================
-\section{8 \;Linear regression \& gradient descent}
-\kw{Parametric}: fully defined by a fixed set of learned numbers (linear models, NNs). \kw{Non-parametric}: not (decision trees, nearest neighbors).\\
-Linear regression: $h(\mathbf x)=w_0+w_1x_1+\dots+w_nx_n$; least squares $J=\frac12\sum(h(\mathbf x)-y)^2$.
-\how{\textbf{One gradient descent step}
-\begin{enumerate}
-\item Compute every prediction $h(\mathbf x)$ and error $h(\mathbf x)-y$.
-\item For each weight: gradient $=\sum$ error $\times x_i$ ($x_0=1$ for $w_0$).
-\item $w_i\leftarrow w_i-\alpha\cdot$gradient (step downhill). Repeat until gradient $\approx0$.
-\end{enumerate}}
-\kw{Learning rate} $\alpha$: step size. Too big: overshoots, cost goes \emph{up}, never converges. Too small: very slow. Only finds a \emph{local} minimum (fine: least squares has one).\\
-\kw{Batch}: gradient over all points per update; accurate, slow; small data. \kw{Stochastic}: update after each point; fast, noisy, smaller $\alpha$, stop on validation loss. \kw{Minibatch}: small batches (64); standard for NNs.
-
-%==================== NN THEORY ====================
-\section{9 \;Neural networks}
-\kw{When}: complex non-linear patterns and \emph{lots} of data (more examples than weights). \kw{Not}: little data, or decisions must be explained.\\
-Without nonlinear activations, any stack of layers is one linear model (can't do XOR).
-\subsection{Activation functions}
-\begin{itemize}
-\item \kw{sign} $\pm1$: perceptron only, not differentiable.
-\item \kw{tanh} $(-1,1)$, S-shaped: RNNs; vanishing gradient.
-\item \kw{sigmoid} $\frac{1}{1+e^{-z}}$, $(0,1)$ = probability: binary output, LSTM gates.
-\item \kw{ReLU} $\max(0,z)$: default for hidden layers. \kw{Leaky ReLU}: $0.01z$ when negative, no dead units.
-\item \kw{softmax} $\frac{e^{z_k}}{\sum_je^{z_j}}$: multiclass output, sums to 1. \ex{$\langle8,5,0\rangle\to\langle.95,.05,.00\rangle$.}
-\end{itemize}
-Why they matter: nonlinearity lets the net learn curved boundaries; must be differentiable for backprop.\\
-\kw{Backprop (concept)}: forward pass $\to$ loss $\to$ chain rule backward from the output gives each weight's share of the error $\to$ gradient descent on all weights. \kw{Vanishing gradient}: S-curve derivatives $\approx0$ multiply per layer, early layers barely learn (ReLU fixes).
-\subsection{Architecture and training}
-\kw{Architecture} = number of layers, units per layer, activations. Deeper + narrower needs fewer weights and learns in stages (edges $\to$ shapes).
-\begin{itemize}
-\item Small \emph{random} initial weights (all 0 $\Rightarrow$ units identical, stuck). Scale features, mean 0.
-\item \kw{Minibatch}: average gradient over a small batch, then update.
-\item \kw{Early stopping}: stop when validation loss rises.
-\item \kw{Dropout}: each epoch randomly ignore units (keep .5 hidden, .8 input); fights overfitting. Not used at test time.
-\end{itemize}
-\ex{Digit OCR: several hidden layers, ReLU, dropout, 10 softmax outputs.}\\
-\kw{Transfer learning} (little labeled data): take a net trained on a big general task, keep its layers/weights, replace the output layer with a new random one for your task, train on your data (fine-tune).
-
-%==================== CNNs ====================
-\section{10 \;Convolutional neural nets}
-\kw{For}: images (recognition, OCR, faces, medical) and any spatial data. Fully connected fails: too many weights, ignores neighbors, re-learns each feature at every position.
-\how{\textbf{A conv layer}: a \kw{filter} ($F\times F$ weights $\times$ channels, +bias) slides over the image by the \kw{stride}. At each spot: multiply overlapping numbers, add up, +bias, ReLU $\to$ one entry of a \kw{feature map}. Same filter everywhere (\kw{parameter sharing}: few weights, finds the feature anywhere). \kw{Depth} = number of filters. \kw{Zero-padding}: 0 border so edges count and size stays.\\
-Output width $=\frac{W-F+2P}{S}+1$.}
-\ex{Input $\begin{bmatrix}1&0&2\\3&1&0\\0&2&1\end{bmatrix}$, filter $\begin{bmatrix}1&0\\0&1\end{bmatrix}$, stride 1: top-left $1\cdot1+0\cdot0+3\cdot0+1\cdot1=2$; output $\begin{bmatrix}2&0\\5&2\end{bmatrix}$; 2$\times$2 max pool $\to5$.}\\
-\kw{Pooling}: each 2$\times$2 patch (stride 2) $\to$ one number (\kw{max}); shrinks size, no weights, less overfitting.\\
-\kw{Hyperparameters}: filter size (3$\times$3, max 5$\times$5), stride (1), depth, padding; pool size/stride; how many conv layers, where pooling goes.\\
-\kw{Architecture}: input $\to$ [conv$\to$ReLU]$\times$1--3 $\to$ pool, repeated $\to$ fully connected layer(s) $\to$ output (1 unit or $k$ softmax). Prefer more small-filter layers over big filters.
-
-%==================== SEQUENCES ====================
-\section{11 \;Sequence models}
-\kw{RNN}: for sequences of any length where order matters (text, audio, prices). Hidden layer also takes its own previous output:
-\eq{h^{(t)}=\tanh(\mathbf w\cdot\mathbf x^{(t)}+\mathbf u\cdot\mathbf h^{(t-1)}+b)}
-Same weights every step; $\mathbf h^{(0)}=\mathbf0$; trained by backprop through time (unroll, sum gradients).\\
-\kw{Setups}: output every step (POS tagging); \kw{many-to-one}, output at the end (sentiment); \kw{encoder-decoder} for different lengths (translation: encoder's final state summarizes the input, decoder generates from it); CNN encoder + RNN decoder (image captions).\\
-\warn{Plain RNNs lose long-range context (``grew up in France \dots speak \_\_''): gradients vanish back through time.}
-\subsection{LSTM}
-Adds a \kw{cell state} (memory) and 3 sigmoid \kw{gates} (0--1): \kw{forget} (keep how much old memory), \kw{input} (write how much new info), \kw{output} (show how much as $h$). $c_t=f\cdot c_{t-1}+i\cdot c'_t$; $h_t=o\cdot\tanh(c_t)$.\\
-\kw{RNN vs LSTM}: LSTM handles long-range dependencies but has $\sim$4$\times$ the parameters and trains slower; plain RNN is smaller/faster, fine for short context.
-\subsection{Attention (high level)}
-Encoder-decoder squeezes the whole input into one vector (\kw{bottleneck}). \kw{Attention}: at each output step, weight every input step by relevance (softmax of dot products) and use the weighted sum; solves \kw{alignment}. \kw{Cross-attention}: output attends to a different input sequence (translation). \kw{Self-attention}: a sequence attends to itself; each word = weighted mix of its relevant context words (query$\cdot$key $\to$ softmax $\to$ weighted sum of values; multi-head = several at once). \kw{Transformer} = self-attention + feed-forward; parallel (faster than RNNs), long context; basis of GPT/LLMs.
-
-%==================== WHAT IF ====================
-\section{12 \;``How would you change it if \dots''}
-\begin{itemize}
-\item Can't see the true state $\to$ POMDP / HMM: keep a belief state.
-\item Transitions or rewards unknown $\to$ RL instead of value iteration.
-\item Too many states for a Q-table $\to$ approximate $Q$ with a neural net.
-\item Agent can't always take the action it picks $\to$ SARSA (on-policy).
-\item Rewards too sparse $\to$ reward shaping. Future matters less $\to$ lower $\gamma$.
-\item Data not linearly separable $\to$ add a hidden layer (NN).
-\item Binary $\to$ multiclass: $k$ softmax outputs + cross-entropy. $\to$ Regression: 1 output, no activation, squared loss.
-\item Input is an image $\to$ CNN. A sequence $\to$ RNN; long-range $\to$ LSTM / attention.
-\item Little labeled data $\to$ transfer learning. Overfitting $\to$ more data, dropout, early stopping.
-\end{itemize}
-
-%==================== EXTRA WORKED ====================
-\section{13 \;More worked examples}
-\ex{\textbf{Design an MDP} (robot vacuum). States: robot position + which squares are dirty + battery. Actions: N/S/E/W, suck, dock. Transitions: a move slips with some probability. Rewards: $+10$ per dirt cleaned, $-1$ per move, $-100$ if the battery dies. $\gamma=.9$.}\\
-\ex{\textbf{One Bellman step}, $R=-1$ per move, $\gamma=.9$. UP: .8 to A ($U=10$), .1 to B ($U=0$), .1 into a wall (stay in $s$, $U(s)=2$): $.8(-1+9)+.1(-1+0)+.1(-1+1.8)=6.4-.1+.08=\mathbf{6.38}$. Do every action, keep the max.}\\
-\ex{\textbf{Perceptron pass}, $\mathbf w=\langle0,0\rangle,b=0$. $(3,3){+}$: score 0 $\to$ ``$-$'', wrong: $\mathbf w=\langle3,3\rangle,b=1$. $(3,8){+}$: 34, right. $(10,3){-}$: 40, wrong: $\mathbf w=\langle3,3\rangle-\langle10,3\rangle=\langle-7,0\rangle,b=0$.}\\
-\ex{\textbf{Gradient descent step}, $h=w_0+w_1x$, data $(1,2),(2,3)$, $w=0$, $\alpha=.1$. Errors $h-y$: $-2,-3$. Grad $w_0=-2-3=-5$; grad $w_1=-2\cdot1-3\cdot2=-8$. New $w_0=0+.5=.5$, $w_1=0+.8=.8$.}\\
-\ex{\textbf{Conv layer weights}: $K$ filters of $F\times F$ on $C$ channels $=(F\cdot F\cdot C+1)\cdot K$. 16 filters, 3$\times$3, RGB: $(27+1)\cdot16=448$. Pooling: 0.}\\
-\ex{\textbf{Fully connected weights}: layer of $n$ inputs to $m$ units $=(n+1)\cdot m$ (the $+1$ is the bias).}
+(X) = which yesterday state won. Biggest last box: On Time (.0259) $\leftarrow$ VL $\leftarrow$ L. \textbf{Most likely trains: Late, Very Late, On Time.}
 
 \end{multicols*}
 \end{document}
